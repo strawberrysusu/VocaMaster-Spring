@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { fetchAllCards, toggleCardStar, type CardDto, type LearningStatus } from '../api/cards'
 import TopNav from '../components/TopNav'
@@ -60,6 +60,13 @@ function DeckDetailScreen() {
   const [eMemo, setEMemo] = useState('')
   const [saving, setSaving] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)   // 📝 종이 시험지 (Word) 설정 창
+  // 단어 목록 보기 — 전체 / 별표만 (ADR-067, 11/30 사용자 요청: 퀴즐렛처럼 학습하기를 누르지 않고 덱 화면에서 별표 카드만 보기).
+  // 주소(?view=starred)에 남겨 새로고침해도 같은 보기로 열린다
+  const [searchParams, setSearchParams] = useSearchParams()
+  const starredView = searchParams.get('view') === 'starred'
+  // 별표 보기에서 별표를 끈 카드 — 바로 빼면 목록이 당겨져 다음 줄을 잘못 누르기 쉽고 잘못 끈 것을 되돌릴 수 없어서,
+  // 보기 버튼을 누를 때까지 흐리게 남긴다
+  const [keptIds, setKeptIds] = useState<ReadonlySet<number>>(() => new Set())
   const studyMenu = useDropdown()   // 낱말카드 → 전체 복습 / 별표만 복습 (11/14)
   // 메뉴는 버튼 왼쪽 끝에 맞춰 펴는데, 오른쪽에 자리가 모자라면 버튼 오른쪽 끝에 맞춰 왼쪽으로 편다.
   // 버튼 줄이 오른쪽 정렬이라 창이 좁거나 덱 제목·설명이 길면 메뉴 오른쪽이 화면 밖으로 나갔다 (11/15 점검).
@@ -112,11 +119,25 @@ function DeckDetailScreen() {
   // 별표 수는 화면의 카드 목록에서 센다 — 별표를 눌러도 덱을 다시 부르지 않으니 서버가 준 deck.starredCount는 낡는다
   const starredCount = cardsLoaded ? cards.filter((c) => c.starred).length : deck?.starredCount ?? 0
 
-  const cardGroups = STATUS_GROUPS.map((status) => ({
-    status,
-    cards: cards.map((card, index) => ({ card, number: index + 1 }))
-      .filter(({ card }) => card.learningStatus === status),
-  }))
+  // 번호는 별표 보기에서도 전체 목록의 번호 그대로 — 1부터 다시 매기면 전체 목록·시험지의 어느 카드인지 헷갈린다
+  const visibleCards = cards.map((card, index) => ({ card, number: index + 1 }))
+    .filter(({ card }) => !starredView || card.starred || keptIds.has(card.id))
+  const cardGroups = STATUS_GROUPS.map((status) => {
+    const groupCards = visibleCards.filter(({ card }) => card.learningStatus === status)
+    // 별표 보기의 개수는 별표가 켜진 것만 센다 — 끈 줄은 흐리게 남아 있어도 빠진 것으로 친다
+    const count = starredView ? groupCards.filter(({ card }) => card.starred).length : groupCards.length
+    return { status, cards: groupCards, count }
+  })
+
+  function changeView(starred: boolean) {
+    setKeptIds(new Set())   // 흐리게 남긴 줄은 보기를 바꾸면(같은 버튼을 다시 눌러도) 빠진다
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (starred) next.set('view', 'starred')
+      else next.delete('view')
+      return next
+    }, { replace: true })   // 보기를 바꿀 때마다 방문 기록이 쌓이면 뒤로 가기가 덱을 못 떠난다
+  }
 
   async function addCard() {
     if (adding || !front.trim() || !back.trim()) return // 더블클릭 중복 등록 방어
@@ -131,6 +152,7 @@ function DeckDetailScreen() {
       setReading((now) => (now === sent.reading ? '' : now))
       setBack((now) => (now === sent.back ? '' : now))
       setMemo((now) => (now === sent.memo ? '' : now))
+      if (starredView) changeView(false)   // 새 카드는 별표가 없어 별표 보기엔 안 보인다 — 전체 보기로 돌아가 보여 준다
       load()
     } catch (e) {
       setError((e as Error).message)
@@ -151,6 +173,7 @@ function DeckDetailScreen() {
   async function toggleStar(cardId: number) {
     if (starPending.current.has(cardId)) return
     starPending.current.add(cardId)
+    if (starredView) setKeptIds((prev) => new Set(prev).add(cardId))   // 별표 보기에서 끈 줄은 흐리게 남는다 (keptIds)
     try {
       const updated = await toggleCardStar(id!, cardId)
       setCards((prev) => prev.map((c) => (c.id === cardId ? { ...c, starred: updated.starred } : c)))
@@ -421,7 +444,19 @@ function DeckDetailScreen() {
         {error && <p className="error" role="alert">{error}</p>}
 
         <section className="learning-summary" aria-labelledby="learning-title" aria-busy={cardsLoading}>
-          <h2 id="learning-title">{t('이 덱의 단어')}{cardsLoaded ? ` (${cards.length})` : ''}</h2>
+          <div className="learning-head">
+            <h2 id="learning-title">{t('이 덱의 단어')}{cardsLoaded ? ` (${cards.length})` : ''}</h2>
+            {cardsLoaded && cards.length > 0 && (
+              <div className="view-tabs" role="group" aria-label={t('보기')}>
+                <button type="button" className="view-tab" aria-pressed={!starredView} onClick={() => changeView(false)}>
+                  {t('전체 ({n})', { n: cards.length })}
+                </button>
+                <button type="button" className="view-tab" aria-pressed={starredView} onClick={() => changeView(true)}>
+                  <span aria-hidden="true">★</span> {t('별표 ({n})', { n: starredCount })}
+                </button>
+              </div>
+            )}
+          </div>
           <p className="learning-rule">
             {t('3회 연속 맞히면 알아요, 한 번 틀리면 다시 몰라요. 처음 보는 단어도 몰라요에 포함돼요.')}
           </p>
@@ -435,13 +470,20 @@ function DeckDetailScreen() {
               <button className="btn-primary btn-sm" onClick={load}>{t('다시 시도')}</button>
             </div>
           )}
-          {cardsLoaded && cards.length > 0 && cardGroups.map((group) => (
+          {cardsLoaded && cards.length > 0 && starredView && visibleCards.length === 0 && (
+            <p className="muted word-list-message">{t('별표한 단어가 없어요. 단어 옆 ★을 누르면 여기 모여요.')}</p>
+          )}
+          {cardsLoaded && visibleCards.length > 0 && cardGroups.map((group) => (
             <section key={group.status} className="learning-group" aria-labelledby={`group-${group.status}`}>
               <h3 id={`group-${group.status}`} className={`learning-group-title status-${group.status.toLowerCase()}`}>
-                {STATUS_LABEL[group.status]} ({group.cards.length})
+                {STATUS_LABEL[group.status]} ({group.count})
               </h3>
               {group.cards.length === 0 ? (
-                <p className="muted learning-group-empty">{t('아직 ‘{status}’ 상태인 단어가 없어요.', { status: STATUS_LABEL[group.status] })}</p>
+                <p className="muted learning-group-empty">
+                  {starredView
+                    ? t('별표한 단어 중 ‘{status}’ 상태인 단어는 없어요.', { status: STATUS_LABEL[group.status] })
+                    : t('아직 ‘{status}’ 상태인 단어가 없어요.', { status: STATUS_LABEL[group.status] })}
+                </p>
               ) : (
                 <div className="word-list">
                   {group.cards.map(({ card: c, number }) =>
@@ -458,7 +500,7 @@ function DeckDetailScreen() {
                         </div>
                       </div>
                     ) : (
-                      <div key={c.id} className="word-row owned-card-row">   {/* owned-card-row: 모바일 2줄 배치는 덱 상세 일반 행에만 (전역 .word-row 무변경) */}
+                      <div key={c.id} className={`word-row owned-card-row${starredView && !c.starred ? ' star-cleared' : ''}`}>   {/* owned-card-row: 모바일 2줄 배치는 덱 상세 일반 행에만 (전역 .word-row 무변경) */}
                         <span className="word-idx">{number}</span>
                         <span className="word-front"><Ruby front={c.front} reading={c.reading} /> <SpeakButton text={c.reading || c.front} /></span>
                         <span className="word-back">

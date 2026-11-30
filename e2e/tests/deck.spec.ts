@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { test, expect, makeDeck, makeEmptyDeck, addCard, listCards, toggleStar, isStarred } from './support'
+import { test, expect, makeDeck, makeEmptyDeck, addCard, listCards, toggleStar, isStarred, setStars } from './support'
 
 // 덱 화면·학습 카드의 설명 줄(ADR-054)과 Word 시험지(ADR-052)
 
@@ -189,6 +189,68 @@ test('긴 덱에서 별표를 켜고 꺼도 스크롤 위치가 그대로다', a
   expect(Math.abs((await scrollY()) - before)).toBeLessThanOrEqual(1)
   expect(Math.abs((await starTop()) - topBefore)).toBeLessThanOrEqual(1)
   expect(await isStarred(request, deckId, word)).toBe(false)
+})
+
+// ADR-067 (11/30 사용자 요청) — 퀴즐렛처럼 학습하기를 누르지 않고 덱 화면에서 별표 카드만 보기
+test('덱 화면: 별표 보기 — 별표 카드만 원래 번호로 보이고, 끈 줄은 보기를 바꿀 때까지 흐리게 남는다', async ({ page, request }) => {
+  const deckId = await makeDeck(request, '별표보기', ['apple|사과', 'bread|빵', 'cloud|구름', 'dream|꿈'])
+  const cards = await listCards(request, deckId)
+  const idOf = (front: string) => cards.find((c) => c.front === front)!.id
+  await setStars(request, deckId, [idOf('bread'), idOf('dream')], true)
+
+  await page.goto(`/app/decks/${deckId}`)
+  const view = page.getByRole('group', { name: '보기' })
+  const all = view.getByRole('button', { name: /^전체 \(\d+\)$/ })
+  const starred = view.getByRole('button', { name: /^별표 \(\d+\)$/ })
+  const rows = page.locator('.word-row')
+  await expect(all).toHaveAttribute('aria-pressed', 'true')
+  await expect(all).toHaveText('전체 (4)')
+  await expect(starred).toHaveText('★ 별표 (2)')
+  await expect(rows).toHaveCount(4)
+
+  // 별표 카드만, 번호는 전체 목록 그대로 — 주소에 남아 새로고침해도 그대로
+  await starred.click()
+  await expect(page).toHaveURL(/[?&]view=starred(&|$)/)
+  await expect(rows.locator('.word-idx')).toHaveText(['2', '4'])
+  await expect(page.getByRole('heading', { name: '몰라요 (2)' })).toBeVisible()
+  await expect(page.getByText('별표한 단어 중 ‘알아요’ 상태인 단어는 없어요.')).toBeVisible()
+  await page.reload()
+  await expect(starred).toHaveAttribute('aria-pressed', 'true')
+  await expect(rows.locator('.word-idx')).toHaveText(['2', '4'])
+
+  // 별표를 끄면 그 줄은 흐리게 남고(잘못 끈 것을 다시 켤 수 있게) 개수만 준다
+  const bread = rows.filter({ hasText: 'bread' })
+  await bread.locator('.star-btn').click()
+  await expect(bread.locator('.star-btn')).toHaveAttribute('aria-pressed', 'false')
+  await expect(bread).toHaveClass(/\bstar-cleared\b/)
+  await expect(rows).toHaveCount(2)
+  await expect(starred).toHaveText('★ 별표 (1)')
+  await expect(page.getByRole('heading', { name: '몰라요 (1)' })).toBeVisible()
+  expect(await isStarred(request, deckId, 'bread')).toBe(false)
+
+  // 보기를 바꿨다 돌아오면 빠진다
+  await all.click()
+  await expect(page).not.toHaveURL(/view=starred/)
+  await expect(rows).toHaveCount(4)
+  await starred.click()
+  await expect(rows.locator('.word-idx')).toHaveText(['4'])
+
+  // 남은 하나까지 끄고 다시 누르면 빈 안내
+  await rows.locator('.star-btn').click()
+  await expect(rows.locator('.star-btn')).toHaveAttribute('aria-pressed', 'false')
+  await starred.click()
+  await expect(page.getByText('별표한 단어가 없어요. 단어 옆 ★을 누르면 여기 모여요.')).toBeVisible()
+  await expect(rows).toHaveCount(0)
+
+  // 별표 보기에서 카드를 추가하면 전체 보기로 돌아가 새 카드가 보인다 (새 카드는 별표가 없다)
+  const add = page.locator('.create-row')
+  await add.getByLabel('단어').fill('eagle')
+  await add.getByLabel('뜻').fill('독수리')
+  await add.getByRole('button', { name: '추가' }).click()
+  await expect(all).toHaveText('전체 (5)')
+  await expect(all).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).not.toHaveURL(/view=starred/)
+  await expect(rows.filter({ hasText: 'eagle' })).toBeVisible()
 })
 
 // ── 회귀: Codex 9차 검산(11/18) — 별표를 그 카드 한 줄만 바꾸게 한 뒤(#44) 생긴 틈 세 가지.
