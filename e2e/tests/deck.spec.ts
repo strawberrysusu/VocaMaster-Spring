@@ -207,16 +207,21 @@ test('덱 화면: 별표 보기 — 별표 카드만 원래 번호로 보이고,
   await expect(all).toHaveText('전체 (4)')
   await expect(starred).toHaveText('★ 별표 (2)')
   await expect(rows).toHaveCount(4)
+  // 전체 보기에서의 번호 — 별표 보기에서도 이 번호 그대로여야 한다 (목록 순서는 서버가 정한다)
+  const numberOf = async (front: string) => ((await rows.filter({ hasText: front }).locator('.word-idx').textContent()) ?? '').trim()
+  const breadNo = await numberOf('bread')
+  const dreamNo = await numberOf('dream')
+  const byNumber = (list: string[]) => [...list].sort((a, b) => Number(a) - Number(b))
 
   // 별표 카드만, 번호는 전체 목록 그대로 — 주소에 남아 새로고침해도 그대로
   await starred.click()
   await expect(page).toHaveURL(/[?&]view=starred(&|$)/)
-  await expect(rows.locator('.word-idx')).toHaveText(['2', '4'])
+  await expect(rows.locator('.word-idx')).toHaveText(byNumber([breadNo, dreamNo]))
   await expect(page.getByRole('heading', { name: '몰라요 (2)' })).toBeVisible()
   await expect(page.getByText('별표한 단어 중 ‘알아요’ 상태인 단어는 없어요.')).toBeVisible()
   await page.reload()
   await expect(starred).toHaveAttribute('aria-pressed', 'true')
-  await expect(rows.locator('.word-idx')).toHaveText(['2', '4'])
+  await expect(rows.locator('.word-idx')).toHaveText(byNumber([breadNo, dreamNo]))
 
   // 별표를 끄면 그 줄은 흐리게 남고(잘못 끈 것을 다시 켤 수 있게) 개수만 준다
   const bread = rows.filter({ hasText: 'bread' })
@@ -233,7 +238,7 @@ test('덱 화면: 별표 보기 — 별표 카드만 원래 번호로 보이고,
   await expect(page).not.toHaveURL(/view=starred/)
   await expect(rows).toHaveCount(4)
   await starred.click()
-  await expect(rows.locator('.word-idx')).toHaveText(['4'])
+  await expect(rows.locator('.word-idx')).toHaveText([dreamNo])
 
   // 남은 하나까지 끄고 다시 누르면 빈 안내
   await rows.locator('.star-btn').click()
