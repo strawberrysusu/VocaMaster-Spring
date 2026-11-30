@@ -961,6 +961,18 @@ html:has(.topbar) {
 .learning-group-title.status-known { color: #1f7a50; }
 .learning-group-empty { margin: 0 4px; font-size: 13px; }
 .word-list-message { padding: 24px 4px; font-size: 14px; }
+/* 단어 목록 보기 — 전체 / 별표 (ADR-067). 고른 쪽은 진한 글자 + 테마색 밑줄 — 테마색 글자는 틸 테마(#2f8f83)에서 배경 대비가 3.7:1이라 글자색으로 쓰지 않는다 */
+.learning-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 14px; }
+.learning-summary .learning-head h2 { margin: 0; }
+.view-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); }
+.view-tab { padding: 6px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 600; color: var(--muted); }
+.view-tab:hover { color: var(--ink-2); }
+.view-tab[aria-pressed="true"] { color: var(--ink-2); font-weight: 700; border-bottom-color: var(--a); }
+.view-tab:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; border-radius: 4px; }
+/* 별표 보기에서 별표를 끈 줄 — 보기 버튼을 누를 때까지 흐리게 남는다. opacity는 글자 대비를 깎아서 글자색만 옅게(4.5:1 지킴) */
+.word-row.star-cleared .word-idx,
+.word-row.star-cleared .word-front,
+.word-row.star-cleared .word-back { color: var(--muted); }
 .owned-card-row .word-front, .owned-card-row .word-back { min-width: 0; overflow-wrap: anywhere; }
 
 /* 덱 상세 카드 행은 기존 단어·뜻·액션 배치를 유지하고, 모바일에서만 두 줄로 표시한다. */
