@@ -89,14 +89,14 @@ export default function TestSheetDialog({ deckId, deckTitle, cards, onClose }: P
     <div className="modal-overlay" onClick={(e) => e.detail < 2 && onClose()}>
       <div className="modal-panel sheet-panel" role="dialog" aria-modal="true" aria-label={t('시험지 만들기')} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h2>{t('📝 시험지 만들기')}</h2>
+          <h2>{t('시험지 만들기')}</h2>
           <button className="modal-close" aria-label={t('닫기')} onClick={onClose}>✕</button>
         </div>
 
         <p className="muted sheet-lead">
           {t('종이: Word로 받아 인쇄하고 손으로 쓴 뒤 맨 뒤 정답지로 채점해요.')}
           <br />
-          {t('온라인: 바로 풀고 채점하면 틀린 단어가 자동으로 ⭐ 돼요.')}
+          {t('온라인: 바로 풀고 채점하면 틀린 단어가 자동으로 ★ 돼요.')}
         </p>
 
         <div className="sheet-form">
@@ -108,7 +108,7 @@ export default function TestSheetDialog({ deckId, deckTitle, cards, onClose }: P
             </label>
             <label className={`sheet-choice${starredN === 0 ? ' off' : ''}`} title={starredN === 0 ? t('별표한 카드가 없어요') : undefined}>
               <input type="radio" name="sheet-scope" checked={scope === 'starred'} disabled={starredN === 0} onChange={() => { setScope('starred'); setCount('all') }} />
-              {t('⭐ 별표만 {n}장', { n: starredN })}
+              {t('★ 별표만 {n}장', { n: starredN })}
             </label>
           </div>
 

@@ -38,9 +38,16 @@ const ratio = (a, b) => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
 
-// :root의 색 변수
+// :root의 색 변수 — 값이 hex인 것 + 다른 변수를 가리키는 별칭(--muted: var(--color-text-muted), ADR-068)
 const vars = {}
 for (const m of css.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,6})\b/g)) vars[m[1]] = m[2]
+const aliases = [...css.matchAll(/--([\w-]+):\s*var\(--([\w-]+)\)\s*;/g)].map((m) => [m[1], m[2]])
+for (let changed = true; changed; ) {
+  changed = false
+  for (const [name, target] of aliases) {
+    if (!vars[name] && vars[target]) { vars[name] = vars[target]; changed = true }
+  }
+}
 const BG = vars.bg ?? '#fafafb'
 
 /** "#abc" · "var(--x)" · "var(--x, #abc)" → 단색 hex, 모르면 null */

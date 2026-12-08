@@ -21,7 +21,7 @@ test('퀴즈: 틀린 단어는 바로 ⭐, 맞힌 단어는 그대로', async ({
   await page.locator('.choice', { hasText: meaning[other] }).click()
   await expect(page.locator('.quiz-feedback .ok')).toBeVisible()
   await page.getByRole('button', { name: '결과 보기' }).click()
-  await expect(page.getByText('틀린 단어는 자동으로 ⭐ 했어요')).toBeVisible()
+  await expect(page.getByText('틀린 단어는 자동으로 ★ 했어요')).toBeVisible()
   expect(await isStarred(request, deckId, other)).toBe(false)
 })
 
@@ -37,7 +37,7 @@ test('타이핑: 틀린 단어는 바로 ⭐', async ({ page, request }) => {
   await expect.poll(() => isStarred(request, deckId, 'apple')).toBe(true)
 
   await page.getByRole('button', { name: '결과 보기' }).click()
-  await expect(page.getByText('틀린 단어는 자동으로 ⭐ 했어요')).toBeVisible()
+  await expect(page.getByText('틀린 단어는 자동으로 ★ 했어요')).toBeVisible()
 })
 
 test('듣기: 채점하면 틀린 단어(빈칸 포함)에 ⭐', async ({ page, request }) => {
@@ -46,7 +46,7 @@ test('듣기: 채점하면 틀린 단어(빈칸 포함)에 ⭐', async ({ page, 
   await page.getByRole('button', { name: /시험 시작/ }).click()
   await page.getByRole('button', { name: '채점하기' }).click() // 아무것도 안 쓰고 채점 = 둘 다 틀림
 
-  await expect(page.getByText('틀린 2개 ⭐ 완료 (새로 켠 별표 2개)')).toBeVisible()
+  await expect(page.getByText('틀린 2개 ★ 완료 (새로 켠 별표 2개)')).toBeVisible()
   expect(await isStarred(request, deckId, 'apple')).toBe(true)
   expect(await isStarred(request, deckId, 'banana')).toBe(true)
 })
@@ -71,6 +71,6 @@ test('듣기: 별표가 실패한 회차의 오류·다시 시도 버튼이 다�
 
   // 새 회차에서 다시 채점하면 이번엔 켜진다
   await page.getByRole('button', { name: '채점하기' }).click()
-  await expect(page.getByText('틀린 2개 ⭐ 완료 (새로 켠 별표 2개)')).toBeVisible()
+  await expect(page.getByText('틀린 2개 ★ 완료 (새로 켠 별표 2개)')).toBeVisible()
   expect(await isStarred(request, deckId, 'apple')).toBe(true)
 })

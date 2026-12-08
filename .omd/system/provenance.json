@@ -1,0 +1,208 @@
+{
+  "decisions": [
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.ink",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.action.go",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.action.go-hover",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.link",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.surface.tint",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.surface.page",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.text.secondary",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md",
+        "frontend/scripts/test-contrast.mjs"
+      ],
+      "path": "foundations.tokens.color.text.muted",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.border.subtle",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.border.strong",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.danger",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "path": "foundations.tokens.color.success",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md",
+        "frontend/src/index.css"
+      ],
+      "path": "foundations.tokens.color.star",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md",
+        "frontend/src/index.css"
+      ],
+      "path": "foundations.tokens.radius.control",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "docs/decisions.md",
+        "frontend/src/index.css"
+      ],
+      "path": "foundations.tokens.radius.card",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "frontend/src/index.css"
+      ],
+      "path": "foundations.tokens.space.gap",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "frontend/src/index.css"
+      ],
+      "path": "foundations.tokens.motion.duration.state",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "frontend/src/index.css"
+      ],
+      "path": "foundations.tokens.motion.duration.swipe",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "frontend/src/i18n/ja.ts",
+        "docs/decisions.md"
+      ],
+      "path": "experience.summary",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "frontend/src/App.tsx",
+        "e2e/README.md"
+      ],
+      "path": "experience.primary_tasks",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "frontend/src/index.css",
+        "docs/decisions.md"
+      ],
+      "path": "experience.avoid",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "frontend/src/index.css"
+      ],
+      "path": "typography_assets.roles",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "frontend/index.html",
+        "docs/decisions.md"
+      ],
+      "path": "typography_assets.assets",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "e2e/README.md",
+        "frontend/src/index.css"
+      ],
+      "path": "layout_platforms.rules",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "frontend/src/i18n/ja.ts",
+        "frontend/src/i18n/en.ts",
+        "frontend/src/i18n/zh.ts"
+      ],
+      "path": "content_locales.locales",
+      "source_class": "repository-fact"
+    },
+    {
+      "evidence": [
+        "frontend/src/pages/Home.tsx",
+        "docs/decisions.md"
+      ],
+      "path": "content_locales.voice",
+      "source_class": "agent-proposed-greenfield-decision"
+    },
+    {
+      "evidence": [
+        "frontend/src/lib/settings.ts"
+      ],
+      "path": "foundations.tokens.color.theme.alternates",
+      "source_class": "unresolved"
+    }
+  ],
+  "design_md_sha256": "e22a309ea40f8c1baed79e24582aaa128f1a2207e9151a1f9d2a9e2a51593064",
+  "graph_sha256": "d03a32ac851d59a6fdf9dacc80ea937466985a15e6a307947587ee136d706f67",
+  "schema_version": "2.0.0"
+}

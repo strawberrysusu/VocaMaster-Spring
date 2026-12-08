@@ -28,8 +28,8 @@ test('채점: 틀리거나 비운 단어는 ⭐, 맞힌 단어와 맞음으로�
   await grade(page)
 
   await expect(summary(page)).toContainText('점수 2/4')
-  await expect(summary(page)).toContainText('틀린 2개 ⭐ 완료 (새로 켠 별표 1개)') // 会議만 새로 켰다
-  await expect(summary(page)).toContainText('맞힌 단어의 ⭐ 1개 해제') // 運輸
+  await expect(summary(page)).toContainText('틀린 2개 ★ 완료 (새로 켠 별표 1개)') // 会議만 새로 켰다
+  await expect(summary(page)).toContainText('맞힌 단어의 ★ 1개 해제') // 運輸
   expect(await isStarred(request, deckId, '会議')).toBe(true)
   expect(await isStarred(request, deckId, 'ジャンケン')).toBe(true)
   expect(await isStarred(request, deckId, '感謝')).toBe(false)
@@ -42,7 +42,7 @@ test('채점: 틀리거나 비운 단어는 ⭐, 맞힌 단어와 맞음으로�
   expect(await isStarred(request, deckId, '会議')).toBe(false) // 이 시험이 켠 ⭐ → 끔
   expect(await isStarred(request, deckId, 'ジャンケン')).toBe(false) // 원래 ⭐였어도 끔 (ADR-063)
   await expect(summary(page)).toContainText('점수 4/4')
-  await expect(summary(page)).toContainText('맞힌 단어의 ⭐ 3개 해제')
+  await expect(summary(page)).toContainText('맞힌 단어의 ★ 3개 해제')
   await expect(summary(page)).not.toContainText('틀린') // 틀린 단어가 없으면 '틀린 N개' 문구도 없다
 
   // 다시 오답으로 → 다시 켠다. 원래 ⭐였던 카드를 되돌린 것은 '새로 켠 별표'로 세지 않는다
@@ -52,8 +52,8 @@ test('채점: 틀리거나 비운 단어는 ⭐, 맞힌 단어와 맞음으로�
   await expect(row(page, 'ジャンケン').getByRole('button', { name: '맞음으로' })).toBeVisible()
   expect(await isStarred(request, deckId, '会議')).toBe(true)
   expect(await isStarred(request, deckId, 'ジャンケン')).toBe(true)
-  await expect(summary(page)).toContainText('틀린 2개 ⭐ 완료 (새로 켠 별표 1개)')
-  await expect(summary(page)).toContainText('맞힌 단어의 ⭐ 1개 해제')
+  await expect(summary(page)).toContainText('틀린 2개 ★ 완료 (새로 켠 별표 1개)')
+  await expect(summary(page)).toContainText('맞힌 단어의 ★ 1개 해제')
 })
 
 // ADR-063: 다시 풀기에서 맞히면 앞 풀이가 켠 ⭐가 꺼지고, 전부 맞힌 풀이에도 별표 정리 결과가 보인다
@@ -62,7 +62,7 @@ test('다시 풀기에서 맞힌 단어는 앞 풀이가 켠 ⭐가 꺼진다', 
   await open(page, deckId)
   await row(page, 'apple').getByLabel(/뜻$/).fill('사과')
   await grade(page) // banana는 비움 → ⭐
-  await expect(summary(page)).toContainText('틀린 1개 ⭐ 완료 (새로 켠 별표 1개)')
+  await expect(summary(page)).toContainText('틀린 1개 ★ 완료 (새로 켠 별표 1개)')
   await expect(summary(page)).not.toContainText('해제') // apple은 원래 ⭐가 없었다 — 끈 별표 0개면 문구도 없다
   expect(await isStarred(request, deckId, 'banana')).toBe(true)
 
@@ -71,7 +71,7 @@ test('다시 풀기에서 맞힌 단어는 앞 풀이가 켠 ⭐가 꺼진다', 
   await row(page, 'banana').getByLabel(/뜻$/).fill('바나나')
   await grade(page)
   await expect(summary(page)).toContainText('점수 1/1')
-  await expect(summary(page)).toContainText('맞힌 단어의 ⭐ 1개 해제')
+  await expect(summary(page)).toContainText('맞힌 단어의 ★ 1개 해제')
   await expect(summary(page)).not.toContainText('틀린')
   expect(await isStarred(request, deckId, 'banana')).toBe(false)
 })
@@ -93,7 +93,7 @@ test('전부 맞혔는데 별표 끄기가 실패하면 별표 다시 시도로 
   errors.length = 0 // 일부러 끊은 요청의 콘솔 오류는 빼고 본다
 
   await page.getByRole('button', { name: '별표 다시 시도' }).click()
-  await expect(summary(page)).toContainText('맞힌 단어의 ⭐ 1개 해제')
+  await expect(summary(page)).toContainText('맞힌 단어의 ★ 1개 해제')
   await expect(page.getByRole('alert')).toHaveCount(0)
   expect(await isStarred(request, deckId, 'apple')).toBe(false)
 })
@@ -113,7 +113,7 @@ test('채점: 띄어쓰기·뜻 순서가 달라도 정답, 카드에 없는 뜻
   await grade(page)
 
   await expect(summary(page)).toContainText('점수 2/3')
-  await expect(summary(page)).toContainText('⭐ 완료') // 별표 저장이 끝난 뒤에 서버 값을 본다
+  await expect(summary(page)).toContainText('★ 완료') // 별표 저장이 끝난 뒤에 서버 값을 본다
   await expect(row(page, 'unavoidable').getByRole('button', { name: '맞음으로' })).toHaveCount(0)
   await expect(row(page, 'tenacity').getByRole('button', { name: '맞음으로' })).toHaveCount(0)
   await expect(row(page, 'odd').getByRole('button', { name: '맞음으로' })).toBeVisible()
@@ -139,7 +139,7 @@ test('틀린 것만 보기 — 비슷하게 쓴 답은 위, 틀린 답은 아래
   await row(page, 'photographer').getByLabel(/뜻$/).fill('사진가') // 비슷 — 앞 두 글자
   await grade(page)
   await expect(summary(page)).toContainText('점수 2/5')
-  await expect(summary(page)).toContainText('⭐ 완료')
+  await expect(summary(page)).toContainText('★ 완료')
 
   await expect(page.locator('.otest-row')).toHaveCount(5) // 처음엔 다 보인다
   await page.getByLabel('틀린 것만 보기 (3)').check()
@@ -159,7 +159,7 @@ test('틀린 것만 보기 — 비슷하게 쓴 답은 위, 틀린 답은 아래
   await page.reload()
   await row(page, 'apple').getByLabel(/뜻$/).fill('사과')
   await grade(page)
-  await expect(summary(page)).toContainText('⭐ 완료')
+  await expect(summary(page)).toContainText('★ 완료')
   await expect(page.getByLabel('틀린 것만 보기 (4)')).toBeChecked()
   await expect(page.locator('.otest-row')).toHaveCount(4)
 })
@@ -176,7 +176,7 @@ test('폰 화면: 채점 뒤 정답·설명 줄이 붙어도 가로로 넘치지
   expect(await overflowX(page)).toBe(0)
   expect(await sheetOverflow()).toBe(0)
   await grade(page)
-  await expect(summary(page)).toContainText('⭐ 완료')
+  await expect(summary(page)).toContainText('★ 완료')
   await expect(page.locator('.otest-memo')).toBeVisible()
   expect(await overflowX(page)).toBe(0)
   expect(await sheetOverflow()).toBe(0)
@@ -187,14 +187,14 @@ test('다시 풀기 중에 새로고침해도 이 시험이 켠 ⭐는 맞음으
   const deckId = await makeDeck(request, '이어풀기', ['感謝|かんしゃ|감사', '会議|かいぎ|회의'])
   await open(page, deckId)
   await grade(page) // 둘 다 비움 → 둘 다 ⭐
-  await expect(summary(page)).toContainText('⭐ 완료')
+  await expect(summary(page)).toContainText('★ 완료')
   await page.getByRole('button', { name: /다시 풀기/ }).click()
   await expect(page.locator('.otest-row')).toHaveCount(2)
 
   await page.reload() // 답안 임시 저장에서 다시 풀기 문항이 돌아온다
   await expect(page.locator('.otest-row')).toHaveCount(2)
   await grade(page)
-  await expect(summary(page)).toContainText('⭐ 완료')
+  await expect(summary(page)).toContainText('★ 완료')
   await row(page, '会議').getByRole('button', { name: '맞음으로' }).click()
   await expect(row(page, '会議').getByRole('button', { name: '다시 오답으로' })).toBeVisible()
   expect(await isStarred(request, deckId, '会議')).toBe(false)
@@ -272,7 +272,7 @@ test.describe('회귀 — 온라인 시험 별표 (Codex 검산 11/14)', () => {
     const deckId = await makeDeck(request, '경합', ['感謝|かんしゃ|감사', '会議|かいぎ|회의', '運輸|うんゆ|운수'])
     await open(page, deckId)
     await grade(page) // 전부 비움 → 3개 다 오답·⭐
-    await expect(summary(page)).toContainText('⭐ 완료')
+    await expect(summary(page)).toContainText('★ 완료')
 
     let release = () => {}
     const held = new Promise<void>((resolve) => (release = resolve))
@@ -299,7 +299,7 @@ test.describe('회귀 — 온라인 시험 별표 (Codex 검산 11/14)', () => {
     await open(page, deckId)
     await expect(page.locator('.otest-row')).toHaveCount(501)
     await grade(page) // 전부 비움 → 501개 오답
-    await expect(summary(page)).toContainText('⭐ 완료', { timeout: 30_000 })
+    await expect(summary(page)).toContainText('★ 완료', { timeout: 30_000 })
     const starred = (await listCards(request, deckId)).filter((c) => c.starred).length
     expect(starred).toBe(501)
   })
@@ -319,7 +319,7 @@ test.describe('회귀 — 온라인 시험 별표 (Codex 검산 11/14)', () => {
     errors.length = 0 // 일부러 끊은 요청의 콘솔 오류는 빼고 본다
 
     await page.getByRole('button', { name: '별표 다시 시도' }).click()
-    await expect(summary(page)).toContainText('⭐ 완료')
+    await expect(summary(page)).toContainText('★ 완료')
     await expect(page.getByRole('alert')).toHaveCount(0) // 성공했으면 앞서 뜬 오류 문구도 사라진다
     await row(page, '会議').getByRole('button', { name: '맞음으로' }).click()
     await expect(row(page, '会議').getByRole('button', { name: '다시 오답으로' })).toBeVisible()
@@ -344,7 +344,7 @@ test.describe('회귀 — 별표 저장 중 화면 이동·해제 개수 (Codex 
       await route.continue()
     })
     await grade(page)
-    await expect(summary(page)).toContainText('⭐ 정리하는 중')
+    await expect(summary(page)).toContainText('★ 정리하는 중')
     return { deckId, release }
   }
 
@@ -352,12 +352,12 @@ test.describe('회귀 — 별표 저장 중 화면 이동·해제 개수 (Codex 
   // 복습 화면은 들어올 때 목록을 한 번만 읽으니, 저장이 끝나도 새로 고치기 전에는 그대로였다
   test('별표 저장이 끝나기 전에는 "별표만 복습"이 막혀 있고, 끝난 뒤의 복습 목록은 채점 결과와 같다', async ({ page, request }) => {
     const { deckId, release } = await gradeWithStarsHeld(page, request, '저장중복습')
-    const review = page.locator('.answer-buttons').getByText('⭐ 별표만 복습 하러 가기')
+    const review = page.locator('.answer-buttons').getByText('★ 별표만 복습 하러 가기')
     await expect(review).toBeDisabled({ timeout: 2_000 })
     await expect(review).toHaveAttribute('title', '별표 저장이 끝나면 누를 수 있어요')
 
     release()
-    await expect(summary(page)).toContainText('맞힌 단어의 ⭐ 1개 해제')
+    await expect(summary(page)).toContainText('맞힌 단어의 ★ 1개 해제')
     await expect(review).toBeEnabled()
     await review.click()
     await expect(page).toHaveURL(new RegExp(`/app/study\\?deckId=${deckId}&starredOnly=1$`))
@@ -400,7 +400,7 @@ test.describe('회귀 — 별표 저장 중 화면 이동·해제 개수 (Codex 
     errors.length = 0 // 일부러 끊은 요청의 콘솔 오류는 빼고 본다
 
     await page.getByRole('button', { name: '별표 다시 시도' }).click()
-    await expect(summary(page)).toContainText('맞힌 단어의 ⭐ 1개 해제')
+    await expect(summary(page)).toContainText('맞힌 단어의 ★ 1개 해제')
     await expect(page.getByRole('alert')).toHaveCount(0)
   })
 
@@ -435,7 +435,7 @@ test.describe('회귀 — 별표 저장 중 화면 이동·해제 개수 (Codex 
     errors.length = 0
 
     await page.getByRole('button', { name: '별표 다시 시도' }).click()
-    await expect(summary(page)).toContainText('맞힌 단어의 ⭐ 501개 해제', { timeout: 30_000 })
+    await expect(summary(page)).toContainText('맞힌 단어의 ★ 501개 해제', { timeout: 30_000 })
     expect((await listCards(request, deckId)).filter((c) => c.starred).length).toBe(0)
   })
 })

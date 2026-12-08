@@ -5,6 +5,7 @@ import { getLang, t, type Lang } from '../i18n'
 import { getRecentStudy, agoLabel, resumePath } from '../lib/recent'
 import TopNav from '../components/TopNav'
 import { fetchStudyRanking, rankBadge, type StudyRanking } from '../api/ranking'
+import { ICON } from '../components/icons'
 
 interface TodaySummary {
   dueCount: number
@@ -145,7 +146,7 @@ export default function Home() {
               ) : (
                 <>
                   <p className="hero-copy">{t('지금은 복습할 카드가 없어요.')}</p>
-                  <p className="hero-sub">{t('새 단어를 추가하거나, 잠시 쉬어가요 ☕')}</p>
+                  <p className="hero-sub">{t('새 단어를 추가하거나, 잠시 쉬어가요')}</p>
                 </>
               )}
             </div>
@@ -225,7 +226,7 @@ export default function Home() {
             </div>
             {folderCards.map((f) => (
               <Link key={f.id} to={`/decks?folder=${f.id}`} className="folder-row">
-                <span className="folder-row-icon">{f.id === 'none' ? '📂' : '📁'}</span>
+                <span className="folder-row-icon">{ICON.folder}</span>
                 <span className="folder-row-info">
                   <span className="folder-row-name">{f.name}</span>
                   <span className="folder-row-meta">

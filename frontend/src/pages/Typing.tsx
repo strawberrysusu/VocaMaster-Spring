@@ -190,14 +190,14 @@ export default function Typing() {
               <div className="sort-tabs">
                 <button className={!wrongOnly && !starredOnly ? 'active' : ''} disabled={busy} onClick={() => { setWrongOnly(false); setStarredOnly(false) }}>{t('전체')}</button>
                 <button className={wrongOnly ? 'active' : ''} disabled={busy} onClick={() => { setWrongOnly(true); setStarredOnly(false) }}>{t('오답만')}</button>
-                <button className={starredOnly ? 'active' : ''} disabled={busy} onClick={() => { setStarredOnly(true); setWrongOnly(false) }}>{t('⭐ 별표만')}</button>
+                <button className={starredOnly ? 'active' : ''} disabled={busy} onClick={() => { setStarredOnly(true); setWrongOnly(false) }}>{t('★ 별표만')}</button>
               </div>
             </div>
             <button className="cta" style={{ marginTop: 8 }} disabled={busy} onClick={() => start()}>
               {busy ? t('준비 중...') : t('시작')}
             </button>
             <p className="muted" style={{ fontSize: 12.5 }}>{t("'오답만'은 타이핑에서 지금까지 틀린 카드, '별표만'은 ★ 표시한 카드예요 (카드 1장부터 가능)")}</p>
-            <p className="muted" style={{ fontSize: 12.5 }}>{t('틀린 단어는 자동으로 ⭐ 돼요')}</p>
+            <p className="muted" style={{ fontSize: 12.5 }}>{t('틀린 단어는 자동으로 ★ 돼요')}</p>
           </div>
         )}
 
@@ -247,7 +247,7 @@ export default function Typing() {
               {result && (
                 <div className="quiz-feedback" style={{ borderTop: 0, paddingTop: 0, marginTop: 14 }}>
                   <p className={result.correct ? 'ok' : 'ng'}>
-                    {result.correct ? t('정답!') : <>{t('오답 — 정답은')} <b>{t('"{answer}"', { answer: result.correctAnswer })}</b> <SpeakButton text={result.correctAnswer} /></>}
+                    {result.correct ? t('정답') : <>{t('오답 — 정답은')} <b>{t('"{answer}"', { answer: result.correctAnswer })}</b> <SpeakButton text={result.correctAnswer} /></>}
                   </p>
                 </div>
               )}
@@ -257,14 +257,14 @@ export default function Typing() {
 
         {summary && (
           <div className="result-panel">
-            <h2>{t('타이핑 완료')} {summary.accuracy >= 80 ? '🎉' : ''}</h2>
+            <h2>{t('타이핑 완료')}</h2>
             <p className="result-line">
               {t('{n}문제 중', { n: summary.total })} <b>{t('정답 {n}', { n: summary.correct })}</b> · <b>{t('오답 {n}', { n: summary.wrong })}</b> · {t('정답률 {n}%', { n: summary.accuracy })}
             </p>
             {summary.wrong > 0 && (
               <p className="muted" style={{ fontSize: 13.5 }}>
-                {t('틀린 단어는 자동으로 ⭐ 했어요')}
-                <Link to={`/study?deckId=${deckId}&starredOnly=1`} className="link" style={{ marginLeft: 8 }}>{t('⭐ 별표만 복습 하러 가기')}</Link>
+                {t('틀린 단어는 자동으로 ★ 했어요')}
+                <Link to={`/study?deckId=${deckId}&starredOnly=1`} className="link" style={{ marginLeft: 8 }}>{t('★ 별표만 복습 하러 가기')}</Link>
               </p>
             )}
             {summary.wrong > 0 && (

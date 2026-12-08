@@ -7,6 +7,7 @@ import { buildSheet, type SheetRow, type SheetScope } from '../lib/testSheet'
 import { foldKana, isNearMiss, matchesAnswer, matchesReading } from '../lib/answerMatch'
 import { isPlainEnter } from '../lib/keys'
 import { t } from '../i18n'
+import Mark from '../components/Mark'
 
 // 온라인 시험지 (3단계, 11/14) — 종이 시험지와 같은 문항을 화면에서 풀고 한 번에 채점.
 //  · 읽기(한자가 있는 단어만): 자동 채점, 가타카나로 써도 정답, 읽기가 두 가지면 하나만
@@ -375,7 +376,7 @@ export default function OnlineTest() {
     }
   }
 
-  const scopeLabel = scope === 'starred' ? t('⭐ 별표만') : t('전체')
+  const scopeLabel = scope === 'starred' ? t('★ 별표만') : t('전체')
   // 새로 켠 별표 = 이 시험이 켠 것 중 서버가 켰다고 확인한 것만
   const newlyStarred = [...addedStars].filter((id) => confirmedOn.has(id)).length
   const starDoneVars = { wrong: wrongCount, added: newlyStarred, skipped: skippedCount }
@@ -389,9 +390,9 @@ export default function OnlineTest() {
         </p>
         <div className="page-head">
           <div>
-            <h1>{t('📝 온라인 시험')}{title ? ` — ${title}` : ''}</h1>
+            <h1>{t('온라인 시험')}{title ? ` — ${title}` : ''}</h1>
             <p className="sub">
-              {scopeLabel} · {t('{n}문항', { n: rows.length })} · {t('채점하면 틀리거나 비워 둔 단어는 ⭐가 켜지고, 맞힌 단어는 ⭐가 꺼져요 (복습 일정은 그대로)')}
+              {scopeLabel} · {t('{n}문항', { n: rows.length })} · {t('채점하면 틀리거나 비워 둔 단어는 ★가 켜지고, 맞힌 단어는 ★가 꺼져요 (복습 일정은 그대로)')}
             </p>
           </div>
         </div>
@@ -406,14 +407,14 @@ export default function OnlineTest() {
               {t('점수')} <b>{score}/{rows.length}</b>
               {/* 전부 맞혀도 보인다 — 맞힌 단어의 ⭐를 끄는 요청이 있고, 실패하면 '별표 다시 시도'가 필요하다 (ADR-063) */}
               <span className="otest-star-note">
-                {starState === 'saving' && ' · ' + t('⭐ 정리하는 중...')}
+                {starState === 'saving' && ' · ' + t('★ 정리하는 중...')}
                 {starState === 'done' &&
                   wrongCount > 0 &&
                   ' · ' +
                     (skippedCount > 0
-                      ? t('틀린 {wrong}개 ⭐ 완료 (새로 켠 별표 {added}개, 지워진 카드 {skipped}개는 건너뜀)', starDoneVars)
-                      : t('틀린 {wrong}개 ⭐ 완료 (새로 켠 별표 {added}개)', starDoneVars))}
-                {starState === 'done' && clearedStars.size > 0 && ' · ' + t('맞힌 단어의 ⭐ {n}개 해제', { n: clearedStars.size })}
+                      ? t('틀린 {wrong}개 ★ 완료 (새로 켠 별표 {added}개, 지워진 카드 {skipped}개는 건너뜀)', starDoneVars)
+                      : t('틀린 {wrong}개 ★ 완료 (새로 켠 별표 {added}개)', starDoneVars))}
+                {starState === 'done' && clearedStars.size > 0 && ' · ' + t('맞힌 단어의 ★ {n}개 해제', { n: clearedStars.size })}
                 {starState === 'error' && (
                   <>
                     {' · '}
@@ -490,7 +491,7 @@ export default function OnlineTest() {
                   />
                   {res && (
                     <div className="otest-answer">
-                      <span className="otest-mark">{ok ? '✅' : '❌'}</span>
+                      <Mark ok={ok} />
                       <span className="otest-correct">
                         {askReading(r) && <span lang="ja">{r.reading} · </span>}
                         {r.meaning}
@@ -531,11 +532,11 @@ export default function OnlineTest() {
                     disabled
                     title={starState === 'error' ? t('별표를 먼저 다시 시도해 주세요') : t('별표 저장이 끝나면 누를 수 있어요')}
                   >
-                    {t('⭐ 별표만 복습 하러 가기')}
+                    {t('★ 별표만 복습 하러 가기')}
                   </button>
                 ) : (
                   <Link to={`/study?deckId=${deckId}&starredOnly=1`} className="answer-yes" style={{ textDecoration: 'none', textAlign: 'center' }}>
-                    {t('⭐ 별표만 복습 하러 가기')}
+                    {t('★ 별표만 복습 하러 가기')}
                   </Link>
                 )}
               </>

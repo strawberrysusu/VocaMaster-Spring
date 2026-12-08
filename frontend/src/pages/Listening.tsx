@@ -6,6 +6,8 @@ import TopNav from '../components/TopNav'
 import { isTtsSupported, speakTimes } from '../lib/tts'
 import { matchesAnswer, normalizeAnswer } from '../lib/answerMatch'
 import { t } from '../i18n'
+import { ICON } from '../components/icons'
+import Mark from '../components/Mark'
 
 // 듣기 받아쓰기 (백로그 ⑭, 8/28 시험지 개편) — 어학원 시험 그대로:
 // 문제 N개가 세로로 쭉 깔리고, "전체 재생"이 1번부터 순서대로 불러준다.
@@ -198,7 +200,7 @@ export default function Listening() {
         </p>
         <div className="page-head">
           <div>
-            <h1>{t('🎧 듣기 받아쓰기')}</h1>
+            <h1>{t('듣기 받아쓰기')}</h1>
             <p className="sub">
               {t('시험지처럼 — 전체 재생이 1번부터 불러주면 Tab으로 내려가며 받아쓰고, 마지막에 채점 · 연습 모드(기록 저장 없음)')}
             </p>
@@ -232,7 +234,7 @@ export default function Listening() {
                   title={pool.some((c) => c.starred) ? '' : t('★ 표시한 카드가 없어요')}
                   onClick={() => setStarredOnly(true)}
                 >
-                  {t('⭐ 별표만')}
+                  {t('★ 별표만')}
                 </button>
               </div>
             </div>
@@ -267,10 +269,10 @@ export default function Listening() {
             </div>
             <div className="answer-buttons">
               <button className="answer-yes" disabled={activePool.length === 0 || !isTtsSupported()} onClick={start}>
-                {t('🔊 시험 시작 (전체 재생)')}
+                {t('시험 시작 (전체 재생)')}
               </button>
             </div>
-            <p className="muted" style={{ fontSize: 12.5 }}>{t('틀린 단어는 자동으로 ⭐ 돼요')}</p>
+            <p className="muted" style={{ fontSize: 12.5 }}>{t('틀린 단어는 자동으로 ★ 돼요')}</p>
           </div>
         )}
 
@@ -282,12 +284,12 @@ export default function Listening() {
                   {t('스펠링')} <b>{spellScore}/{queue.length}</b> · {t('뜻')} <b>{meanScore}/{queue.length}</b>
                   {star.state !== 'idle' && (
                     <span className="otest-star-note" role="status">
-                      {star.state === 'saving' && ' · ' + t('틀린 단어 ⭐ 하는 중...')}
+                      {star.state === 'saving' && ' · ' + t('틀린 단어 ★ 하는 중...')}
                       {star.state === 'done' &&
                         ' · ' +
                           (star.skipped > 0
-                            ? t('틀린 {wrong}개 ⭐ 완료 (새로 켠 별표 {added}개, 지워진 카드 {skipped}개는 건너뜀)', { wrong: star.wrong, added: star.added, skipped: star.skipped })
-                            : t('틀린 {wrong}개 ⭐ 완료 (새로 켠 별표 {added}개)', { wrong: star.wrong, added: star.added }))}
+                            ? t('틀린 {wrong}개 ★ 완료 (새로 켠 별표 {added}개, 지워진 카드 {skipped}개는 건너뜀)', { wrong: star.wrong, added: star.added, skipped: star.skipped })
+                            : t('틀린 {wrong}개 ★ 완료 (새로 켠 별표 {added}개)', { wrong: star.wrong, added: star.added }))}
                       {star.state === 'error' && (
                         <>
                           {' · '}
@@ -303,7 +305,7 @@ export default function Listening() {
                 <>
                   <button className="answer-no" onClick={() => playAll(queue, 0)}>{t('▶ 전체 재생 (1번부터)')}</button>
                   <span className="muted" style={{ fontSize: 12.5 }}>
-                    {t('행의 🔊 = 그 문제만 다시 듣기 ({n}회)', { n: times })}
+                    {t('줄의 스피커 버튼 = 그 문제만 다시 듣기 ({n}회)', { n: times })}
                   </span>
                 </>
               )}
@@ -314,8 +316,8 @@ export default function Listening() {
                 <div key={i}>
                   <div className={`listen-row ${playingIdx === i ? 'playing' : ''}`}>
                     <span className="word-idx">{i + 1}</span>
-                    <button className="listen-play" title={t('이 문제 다시 듣기')} onClick={() => playOne(queue, i)}>
-                      🔊
+                    <button className="listen-play" title={t('이 문제 다시 듣기')} aria-label={t('이 문제 다시 듣기')} onClick={() => playOne(queue, i)}>
+                      {ICON.speaker}
                     </button>
                     <input
                       placeholder={t('스펠링 (단어 또는 읽기)')}
@@ -331,7 +333,7 @@ export default function Listening() {
                     />
                     {graded && (
                       <span className="listen-marks">
-                        {it.spellingOk ? '✅' : '❌'}{it.meaningOk ? '✅' : '❌'}
+                        <Mark ok={it.spellingOk} /><Mark ok={it.meaningOk} />
                       </span>
                     )}
                   </div>

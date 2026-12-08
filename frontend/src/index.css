@@ -1,15 +1,43 @@
-/* 디자인 시스템 — 목업(VocaMaster.dc.html)에서 추출한 실측값 */
+/* 디자인 시스템 — 저장소 루트 DESIGN.md '잉크와 민트' (ADR-068).
+   변수 이름 = DESIGN.md 토큰 이름 (color.ink → --color-ink). 색·모서리·움직임 값은 여기서만 정하고, DESIGN.md를 바꾸면 여기도 같이 바꾼다 */
 :root {
-  --a: #3d3e96;             /* 인디고 액센트 */
-  --a-soft: #ececf7;        /* 액센트 9% 틴트 (nav 활성 배경) */
-  --bg: #fafafb;
-  --ink: #1a1b26;
-  --ink-2: #22232f;
-  --sub: #4e4f60;
-  --muted: #68697a;         /* 11/25: #8a8b9c는 흰 배경 3.4:1로 글자 대비 기준(4.5:1) 미달 → 앱의 밝은 배경 전부(#fff~#ececf7)에서 4.6:1 이상 (ADR-065) */
-  --muted-2: #707182;       /* 11/25: #9b9cab는 2.7:1 → 페이지 배경(#fafafb)에서도 4.6:1 이상 (ADR-066) */
-  --border: #efeff3;
-  --bar-rest: color-mix(in srgb, var(--a) 16%, #fff);   /* 사다리 휴면 칸 — 테마색에서 자동 파생 (고정 연보라는 틸 테마와 충돌했음) */
+  --color-ink: #033049;              /* 제목·본문·큰 숫자, 꽉 찬 보조 버튼 */
+  --color-text-secondary: #3b474a;   /* 보조 글자, 메뉴 글자 */
+  --color-text-muted: #5d6a70;       /* 흐린 글자 — #eff5f3 위에서도 5.06:1 */
+  --color-surface-base: #ffffff;     /* 카드·위쪽 바·사이드바 */
+  --color-surface-page: #f9fbfa;     /* 페이지 바탕 */
+  --color-surface-tint: #eff5f3;     /* 현재 메뉴·약한 버튼·검색창 (옅은 민트 회색) */
+  --color-border-subtle: #e1e7ea;    /* 카드·목록·입력칸 경계선 */
+  --color-border-strong: #bac8ce;    /* 마우스를 올린 카드·버튼, 떠 있는 메뉴 경계선 */
+  --color-action-go: #2ee081;        /* 화면마다 하나뿐인 주요 동작 (복습 시작·알아요·낱말카드) */
+  --color-action-go-hover: #58e69a;
+  --color-on-go: #033049;            /* 초록 위 글자 — 흰 글자 금지 */
+  --color-link: #0266f2;             /* 링크 글자와 키보드 포커스 링 */
+  --color-danger: #c81e34;           /* 몰라요·오답·삭제 */
+  --color-danger-surface: #fdf2f3;
+  --color-success: #007a5e;          /* 정답 글자 */
+  --color-success-surface: #eef9f3;
+  --color-star: #b07a00;             /* 켜진 별 아이콘 (그림 3:1) */
+  --color-star-surface: #fff8e1;
+  --color-star-border: #fdbe21;
+  --color-star-text: #7a5600;
+  --radius-control: 6px;             /* 버튼·입력칸·메뉴 항목·꼬리표 */
+  --radius-card: 8px;                /* 카드·패널·창 */
+  --motion-duration-state: 120ms;    /* 경계선·바탕·글자색 전환 */
+  --motion-duration-swipe: 180ms;    /* 학습 카드 밀기 (Study.tsx flyOut의 시간과 같다) */
+
+  /* 예전 이름 — 화면 코드 곳곳에서 쓰므로 위 토큰을 가리키게만 둔다.
+     --a·--a-soft는 설정의 테마색 고르기가 덮어쓴다(lib/settings.ts). 기본은 잉크 */
+  --a: var(--color-ink);
+  --a-soft: var(--color-surface-tint);
+  --bg: var(--color-surface-page);
+  --ink: var(--color-ink);
+  --ink-2: var(--color-ink);
+  --sub: var(--color-text-secondary);
+  --muted: var(--color-text-muted);
+  --muted-2: var(--color-text-muted);
+  --border: var(--color-border-subtle);
+  --bar-rest: color-mix(in srgb, var(--a) 16%, #fff);   /* 사다리 휴면 칸 — 테마색에서 자동 파생 */
 }
 
 * {
@@ -21,8 +49,15 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: 'Noto Sans KR', system-ui, sans-serif;
+  line-height: 1.6;   /* DESIGN.md ui-body 15px/1.6 — 한글은 글자가 칸을 꽉 채워 라틴보다 조금 넉넉하게 */
   -webkit-font-smoothing: antialiased;
 }
+
+h1, h2, h3 { line-height: 1.3; text-wrap: balance; }
+
+/* 한중일 줄바꿈 — 한국어 제목·문단은 낱말 단위로(긴 주소·숫자는 그래도 줄을 바꾼다), 일본어·중국어는 작은 가나·닫는 문장부호가 줄 머리에 오지 않게 */
+:lang(ko) :is(h1, h2, h3, p) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(ja) body, :lang(zh) body { line-break: strict; }
 
 /* 일본어·중국어 화면 — 그 언어의 Noto 글꼴을 앞에 (i18n/index.ts가 그 언어일 때만 불러온다).
    한글(사용자가 쓴 뜻 등)은 그 글꼴에 없어서 뒤의 Noto Sans KR로 그려진다 (11/14) */
@@ -54,12 +89,13 @@ input {
 }
 
 ::selection {
-  background: #dedef3;
+  background: var(--color-border-subtle);
 }
 
 .num {
   font-family: 'Zen Kaku Gothic New', sans-serif;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── 좌측 사이드바 (리디자인 8/30 — 상단 가로 탭에서 전환, Quizlet식) ── */
@@ -88,14 +124,14 @@ input {
   align-items: center;
   gap: 11px;
   padding: 10px 12px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   font-size: 14.5px;
   font-weight: 500;
   text-decoration: none;
-  color: #6e6f80;
+  color: var(--color-text-secondary);
 }
 
-.side-menu a:hover { background: #f6f6fa; }
+.side-menu a:hover { background: var(--color-surface-tint); }
 
 .side-menu a.active {
   background: var(--a-soft);
@@ -116,7 +152,7 @@ input {
   padding: 0 12px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted, #9a9ba8);
+  color: var(--color-text-muted);
 }
 
 .side-folder {
@@ -124,13 +160,13 @@ input {
   align-items: center;
   gap: 9px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   font-size: 13.5px;
   text-decoration: none;
-  color: #55566a;
+  color: var(--color-text-secondary);
 }
 
-.side-folder:hover { background: #f6f6fa; }
+.side-folder:hover { background: var(--color-surface-tint); }
 .side-folder.active { background: var(--a-soft); color: var(--a); font-weight: 700; }
 .side-folder-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-folder-count { font-size: 12px; color: var(--muted-2); }
@@ -197,13 +233,13 @@ html:has(.topbar) {
   align-items: center;
   gap: 8px;
   padding: 0 14px;
-  border-radius: 12px;
-  background: #f3f3f7;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-tint);
   border: 1px solid transparent;
   color: var(--muted);
 }
 
-.top-search:focus-within { background: #fff; border-color: var(--a); }
+.top-search:focus-within { background: #fff; border-color: var(--color-link); }
 
 /* 연관 검색 (11/14 — 치는 동안 맞는 덱이 바로 뜬다, Quizlet식) */
 .search-box { position: relative; width: 100%; max-width: 620px; }
@@ -217,20 +253,20 @@ html:has(.topbar) {
   overflow-y: auto;
   padding: 6px;
   background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 14px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: none;
 }
-.suggest-head { margin: 0; padding: 8px 10px 4px; font-size: 12px; font-weight: 600; color: #6e6f80; }
-.suggest-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.suggest-head { margin: 0; padding: 8px 10px 4px; font-size: 12px; font-weight: 600; color: var(--color-text-muted); }
+.suggest-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-control); cursor: pointer; }
 .suggest-item:hover,
-.suggest-item.active { background: #f1f1f6; }   /* hover = 마우스(CSS만), active = 화살표 키로 고른 줄 */
+.suggest-item.active { background: var(--color-surface-tint); }   /* hover = 마우스(CSS만), active = 화살표 키로 고른 줄 */
 .suggest-item svg { flex-shrink: 0; color: var(--muted); }
 .suggest-text { display: flex; flex-direction: column; min-width: 0; }
 .suggest-title { font-size: 14.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.suggest-title b { color: var(--a); font-weight: 700; }
-.suggest-meta { font-size: 12px; color: #6e6f80; }   /* 12px 작은 글씨 — --muted는 고른 줄 배경 위에서 3:1이라 흐렸다 (11/15 점검) */
-.suggest-all .suggest-title { color: var(--a); font-weight: 600; }
+.suggest-title b { color: var(--color-link); font-weight: 700; }
+.suggest-meta { font-size: 12px; color: var(--color-text-muted); }   /* 12px 작은 글씨 — --muted는 고른 줄 배경 위에서 3:1이라 흐렸다 (11/15 점검) */
+.suggest-all .suggest-title { color: var(--color-link); font-weight: 600; }
 
 .top-search input {
   flex: 1;
@@ -255,7 +291,7 @@ html:has(.topbar) {
   display: none;           /* 폰에서만 (검색창 대신 돋보기) */
   width: 38px;
   height: 38px;
-  border-radius: 99px;
+  border-radius: var(--radius-control);
   align-items: center;
   justify-content: center;
   color: var(--ink-2);
@@ -264,7 +300,7 @@ html:has(.topbar) {
 .top-plus {
   width: 38px;
   height: 38px;
-  border-radius: 99px;
+  border-radius: var(--radius-control);
   border: none;
   background: var(--a);
   color: #fff;
@@ -275,7 +311,7 @@ html:has(.topbar) {
 }
 
 .top-plus:hover { filter: brightness(1.08); }
-.topbar .lang-switch select { border-radius: 99px; padding: 6px 10px; }
+.topbar .lang-switch select { border-radius: var(--radius-control); padding: 6px 10px; }
 .top-login-btn { text-decoration: none; padding: 8px 16px; font-size: 13.5px; }
 
 /* 펼침 메뉴 (+ 만들기 · 프로필) */
@@ -289,9 +325,9 @@ html:has(.topbar) {
   min-width: 220px;
   padding: 6px;
   background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: none;
 }
 
 .top-menu [role='menuitem'] {
@@ -301,7 +337,7 @@ html:has(.topbar) {
   width: 100%;
   padding: 9px 10px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: none;
   font: inherit;
   font-size: 14px;
@@ -312,7 +348,7 @@ html:has(.topbar) {
 }
 
 .top-menu [role='menuitem']:hover,
-.top-menu [role='menuitem']:focus-visible { background: #f4f4f8; }
+.top-menu [role='menuitem']:focus-visible { background: var(--color-surface-tint); }
 .top-menu-sep { height: 1px; margin: 6px 4px; background: var(--border); }
 .profile-menu { min-width: 260px; }
 .pm-head { display: flex; align-items: center; gap: 12px; padding: 8px 8px 6px; }
@@ -334,7 +370,7 @@ html:has(.topbar) {
 .logo-mark {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--a);
   color: #fff;
   display: flex;
@@ -350,9 +386,9 @@ html:has(.topbar) {
   align-items: center;
   gap: 7px;
   padding: 7px 13px;
-  border-radius: 99px;
+  border-radius: var(--radius-control);
   background: #fff;
-  border: 1px solid #ededf2;
+  border: 1px solid var(--color-border-subtle);
   font-size: 13px;
   color: var(--sub);
   font-weight: 500;
@@ -370,8 +406,8 @@ html:has(.topbar) {
   width: 32px;
   height: 32px;
   border-radius: 99px;
-  background: #eaeaf0;
-  color: #63647a;
+  background: var(--color-surface-tint);
+  color: var(--color-text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -383,11 +419,8 @@ html:has(.topbar) {
   max-width: 1120px;
   margin: 0 auto;
   padding: 40px 36px 100px;
-  /* 'both'(끝난 뒤에도 마지막 값을 붙잡아 둠)를 쓰지 않는다 — 붙잡힌 transform(값은 제자리여도 'none'이 아님) 때문에
-     이 칸이 안쪽 position: fixed 요소의 기준이 되어, 폴더 담기 창이 화면이 아니라 이 칸 안에 떴다
-     (어두운 막이 위쪽 바·사이드바를 못 덮고, 덱이 많아 칸이 길면 창이 화면 밖에 뜸 — 11/15 점검에서 실측).
-     끝 값(투명도 1, 이동 없음)이 원래 모습과 같아서 보이는 차이는 없다 */
-  animation: fadeUp 0.3s ease;
+  /* 화면 진입 페이드(fadeUp)는 뺐다 (ADR-068 — 진입 애니메이션 없음).
+     이 칸에 transform·animation을 다시 넣지 않는다: 안쪽 position: fixed 창(폴더 담기)의 기준이 이 칸으로 바뀐다 (11/15 실측) */
 }
 
 /* 사이드바가 있을 때만 본문을 오른쪽으로 — 페이지 컴포넌트 무수정 전환의 핵심.
@@ -397,17 +430,6 @@ html:has(.topbar) {
     margin-left: 232px;
     margin-right: auto;
     max-width: 1060px;
-  }
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -423,7 +445,6 @@ html:has(.topbar) {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.06em;
   color: var(--muted);
 }
 
@@ -434,13 +455,13 @@ html:has(.topbar) {
 
 .section-head .link {
   font-size: 13.5px;
-  color: var(--a);
+  color: var(--color-link);
   font-weight: 500;
 }
 
 /* 글 안의 링크 — 색을 안 주면 브라우저 기본(파랑·보라 밑줄)으로 보였다: 홈 '전체 보기'·'랭킹 보기 →', 랭킹 '설정 →' (11/15 점검) */
 .link {
-  color: var(--a);
+  color: var(--color-link);
   font-weight: 500;
   text-decoration: none;
 }
@@ -450,8 +471,8 @@ html:has(.topbar) {
 .hero {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03), 0 14px 34px -18px rgba(26, 27, 38, 0.12);
+  border-radius: var(--radius-card);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -480,7 +501,7 @@ html:has(.topbar) {
 .hero-count .unit {
   font-size: 22px;
   font-weight: 500;
-  color: #3a3b4c;
+  color: var(--color-text-secondary);
   padding-bottom: 8px;
 }
 
@@ -506,25 +527,25 @@ html:has(.topbar) {
 
 .cta {
   padding: 19px 34px;
-  border-radius: 14px;
-  background: var(--a);
-  color: #fff;
+  border-radius: var(--radius-control);
+  background: var(--color-action-go);
+  color: var(--color-on-go);
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  box-shadow: 0 8px 20px -8px rgba(61, 62, 150, 0.6);
-  transition: transform 0.16s ease;
+  box-shadow: none;
+  transition: background-color var(--motion-duration-state) ease;
   text-decoration: none;
   display: inline-block;
 }
 
 .cta:hover {
-  transform: translateY(-1px);
+  background: var(--color-action-go-hover);
 }
 
 .cta.disabled {
-  background: #f2f2f6;
-  color: #b4b5c2;
+  background: var(--color-surface-tint);
+  color: var(--color-border-strong);
   box-shadow: none;
   cursor: default;
 }
@@ -538,9 +559,9 @@ html:has(.topbar) {
 
 /* ── 라이트너 사다리 ── */
 .ladder {
-  border-top: 1px solid #f1f1f5;
+  border-top: 1px solid var(--color-border-subtle);
   padding: 26px 44px 30px;
-  background: #fcfcfd;
+  background: var(--color-surface-page);
 }
 
 .ladder-head {
@@ -553,7 +574,6 @@ html:has(.topbar) {
 .ladder-head .title {
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
@@ -582,7 +602,7 @@ html:has(.topbar) {
 .ladder-col .count {
   font-size: 12.5px;
   font-weight: 700;
-  color: #63647a;
+  color: var(--color-text-secondary);
 }
 
 .ladder-col .bar {
@@ -606,9 +626,9 @@ html:has(.topbar) {
 .stat-card {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   padding: 26px 28px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03);
+  box-shadow: none;
 }
 
 .stat-card .label {
@@ -627,13 +647,13 @@ html:has(.topbar) {
 
 .stat-card .value .big {
   font-size: 38px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--ink-2);
 }
 
 .stat-card .value .unit {
   font-size: 15px;
-  color: #63647a;
+  color: var(--color-text-secondary);
 }
 
 .stat-card .foot {
@@ -666,25 +686,25 @@ html:has(.topbar) {
   text-align: left;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   padding: 26px 28px 24px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: none;
+  transition: border-color var(--motion-duration-state) ease;
   display: block;
   text-decoration: none;
   color: inherit;
 }
 
 .deck-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px -14px rgba(26, 27, 38, 0.18);
+  border-color: var(--color-border-strong);
+  box-shadow: none;
 }
 
 .deck-card .tag {
   display: inline-block;
   padding: 5px 10px;
-  border-radius: 7px;
-  background: #f5f5f9;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-tint);
   font-size: 11.5px;
   font-weight: 500;
   color: var(--muted);
@@ -694,7 +714,7 @@ html:has(.topbar) {
   margin: 14px 0 0;
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--ink-2);
   overflow-wrap: anywhere;
 }
@@ -719,7 +739,7 @@ html:has(.topbar) {
   margin: 0;
   font-size: 30px;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -734,9 +754,9 @@ html:has(.topbar) {
   gap: 10px;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   padding: 12px 14px 12px 20px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03);
+  box-shadow: none;
   margin-bottom: 22px;
 }
 
@@ -752,7 +772,7 @@ html:has(.topbar) {
 
 .btn-primary {
   padding: 11px 22px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: var(--a);
   color: #fff;
   font-size: 14px;
@@ -760,8 +780,8 @@ html:has(.topbar) {
 }
 
 .btn-primary:disabled {
-  background: #f2f2f6;
-  color: #b4b5c2;
+  background: var(--color-surface-tint);
+  color: var(--color-border-strong);
   cursor: default;
 }
 
@@ -781,9 +801,9 @@ html:has(.topbar) {
 .auth-card {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   padding: 28px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03), 0 14px 34px -18px rgba(26, 27, 38, 0.12);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -797,15 +817,15 @@ html:has(.topbar) {
 
 .auth-card input {
   padding: 12px 14px;
-  border: 1px solid #e2e4ee;
-  border-radius: 11px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
   font-size: 15px;
   width: 100%;
 }
 
 .auth-card .primary {
   padding: 13px 18px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: var(--a);
   color: #fff;
   font-size: 15px;
@@ -819,7 +839,7 @@ html:has(.topbar) {
 }
 
 .error {
-  color: #cc2e2e;   /* 11/25: #d33은 페이지 배경에서 4.4:1 → 5.0:1 (ADR-066) */
+  color: var(--color-danger);   /* 11/25: #d33은 페이지 배경에서 4.4:1 → 5.0:1 (ADR-066) */
   font-size: 13.5px;
   margin: 4px 0 0;
 }
@@ -837,7 +857,7 @@ html:has(.topbar) {
 }
 
 .doc-link:hover {
-  color: var(--a);
+  color: var(--color-link);
 }
 
 .auth-tagline {
@@ -899,14 +919,14 @@ html:has(.topbar) {
 .top-menu .menu-2line { align-items: flex-start; }   /* 이름 + 한 줄 설명 */
 .top-menu .menu-2line svg { margin-top: 2px; }
 .menu-2line > span { display: flex; flex-direction: column; gap: 2px; font-weight: 600; }
-.menu-2line small { font-size: 12px; font-weight: 400; color: #6e6f80; white-space: normal; }   /* 12px 작은 글씨는 --muted(3.4:1)로는 흐리다 → 4.9:1 (11/15 점검) */
-.top-menu .menu-disabled { display: flex; align-items: center; gap: 10px; padding: 9px 10px; font-size: 14px; color: #b4b5c2; cursor: not-allowed; }
+.menu-2line small { font-size: 12px; font-weight: 400; color: var(--color-text-muted); white-space: normal; }   /* 12px 작은 글씨는 --muted(3.4:1)로는 흐리다 → 4.9:1 (11/15 점검) */
+.top-menu .menu-disabled { display: flex; align-items: center; gap: 10px; padding: 9px 10px; font-size: 14px; color: var(--color-border-strong); cursor: not-allowed; }
 
 .mode-stub {
   padding: 11px 18px;
-  border-radius: 11px;
-  background: #f2f2f6;
-  color: #b4b5c2;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-tint);
+  color: var(--color-border-strong);
   font-size: 14px;
   font-weight: 700;
   cursor: default;
@@ -915,9 +935,9 @@ html:has(.topbar) {
 .word-list {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   padding: 6px 24px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03);
+  box-shadow: none;
 }
 
 .word-row {
@@ -925,7 +945,7 @@ html:has(.topbar) {
   align-items: center;
   gap: 18px;
   padding: 15px 4px;
-  border-bottom: 1px solid #f4f4f8;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .word-row:last-child {
@@ -957,8 +977,8 @@ html:has(.topbar) {
 .learning-rule { margin: 12px 0 0; color: var(--sub); font-size: 12.5px; line-height: 1.7; }
 .learning-group { margin: 30px 0 36px; }
 .learning-group-title { margin: 0 0 16px 4px; font-size: 20px; font-weight: 700; }
-.learning-group-title.status-unknown { color: #b45309; }
-.learning-group-title.status-known { color: #1f7a50; }
+.learning-group-title.status-unknown { color: var(--color-danger); }
+.learning-group-title.status-known { color: var(--color-success); }
 .learning-group-empty { margin: 0 4px; font-size: 13px; }
 .word-list-message { padding: 24px 4px; font-size: 14px; }
 /* 단어 목록 보기 — 전체 / 별표 (ADR-067). 고른 쪽은 진한 글자 + 테마색 밑줄 — 테마색 글자는 틸 테마(#2f8f83)에서 배경 대비가 3.7:1이라 글자색으로 쓰지 않는다 */
@@ -968,7 +988,7 @@ html:has(.topbar) {
 .view-tab { padding: 6px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 600; color: var(--muted); }
 .view-tab:hover { color: var(--ink-2); }
 .view-tab[aria-pressed="true"] { color: var(--ink-2); font-weight: 700; border-bottom-color: var(--a); }
-.view-tab:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; border-radius: 4px; }
+.view-tab:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; border-radius: 4px; }
 /* 별표 보기에서 별표를 끈 줄 — 보기 버튼을 누를 때까지 흐리게 남는다. opacity는 글자 대비를 깎아서 글자색만 옅게(4.5:1 지킴) */
 .word-row.star-cleared .word-idx,
 .word-row.star-cleared .word-front,
@@ -997,7 +1017,7 @@ html:has(.topbar) {
 .preview-notice {
   margin: 0 0 8px;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: #fff7e6;
   border: 1px solid #f3d89a;
   color: #7a5a12;
@@ -1073,7 +1093,7 @@ html:has(.topbar) {
 .progress-track {
   height: 5px;
   border-radius: 99px;
-  background: #ececf2;
+  background: var(--color-border-subtle);
   overflow: hidden;
   margin-bottom: 34px;
 }
@@ -1082,7 +1102,6 @@ html:has(.topbar) {
   height: 100%;
   background: var(--a);
   border-radius: 99px;
-  transition: width 0.25s ease;
 }
 
 .study-card {
@@ -1090,8 +1109,8 @@ html:has(.topbar) {
   min-height: 320px;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03), 0 14px 34px -18px rgba(26, 27, 38, 0.12);
+  border-radius: var(--radius-card);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1146,30 +1165,30 @@ html:has(.topbar) {
 .answer-no,
 .answer-yes {
   padding: 17px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   font-size: 16px;
   font-weight: 700;
 }
 
 .answer-no {
   background: #fff;
-  border: 1px solid #e6e0e6;
-  color: #b0485c;
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-danger);
 }
 
 .answer-yes {
-  background: var(--a);
-  color: #fff;
-  box-shadow: 0 8px 20px -8px rgba(61, 62, 150, 0.6);
+  background: var(--color-action-go);
+  color: var(--color-on-go);
+  box-shadow: none;
 }
 
 .result-panel {
   text-align: center;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   padding: 56px 40px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03), 0 14px 34px -18px rgba(26, 27, 38, 0.12);
+  box-shadow: none;
 }
 
 .result-panel h2 {
@@ -1195,18 +1214,19 @@ html:has(.topbar) {
 .sort-tabs button {
   padding: 8px 16px;
   white-space: nowrap;    /* 버튼 안 글자는 절대 줄바꿈하지 않는다 (좁아지면 버튼이 다음 줄로) */
-  border-radius: 99px;
+  border-radius: var(--radius-control);
   font-size: 13.5px;
   font-weight: 500;
-  color: #6e6f80;
+  color: var(--color-text-secondary);
   background: #fff;
   border: 1px solid var(--border);
 }
 
-.sort-tabs button.active {
-  background: var(--a);
-  color: #fff;
+.sort-tabs button.active {   /* 고른 칸은 꽉 채우지 않고 옅은 바탕 + 테두리 + 굵게 (색만으로 알리지 않는다) */
+  background: var(--a-soft);
+  color: var(--color-ink);
   border-color: var(--a);
+  font-weight: 700;
 }
 
 .explore-actions {
@@ -1218,17 +1238,17 @@ html:has(.topbar) {
 
 .like-btn {
   padding: 8px 13px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: #fff;
   font-size: 13px;
   font-weight: 700;
-  color: #b0485c;
+  color: var(--color-danger);
 }
 
 .like-btn.on {
-  background: #fdf1f4;
-  border-color: #f2cdd6;
+  background: var(--color-danger-surface);
+  border-color: var(--color-danger);
 }
 
 .copy-btn {
@@ -1264,9 +1284,9 @@ html:has(.topbar) {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  background: #fcfcfd;
-  border: 1px solid #f1f1f5;
-  border-radius: 16px;
+  background: var(--color-surface-page);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
   padding: 22px 14px;
   font-size: 13px;
   color: var(--muted);
@@ -1296,10 +1316,9 @@ html:has(.topbar) {
   margin-top: 16px;
   background: #fff;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--a);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   padding: 22px 26px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03);
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1310,7 +1329,6 @@ html:has(.topbar) {
   margin: 0;
   font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
   color: var(--a);
 }
 
@@ -1335,12 +1353,12 @@ html:has(.topbar) {
 
 /* ── 접근성 ── */
 :focus-visible {
-  outline: 2px solid var(--a);
+  outline: 2px solid var(--color-link);
   outline-offset: 2px;
 }
 
 input:focus {
-  border-color: var(--a);
+  border-color: var(--color-link);
 }
 
 button:disabled {
@@ -1392,7 +1410,7 @@ button:disabled {
     gap: 3px;
     padding: 6px 0;
     font-size: 11px;
-    border-radius: 9px;
+    border-radius: var(--radius-control);
     white-space: nowrap;
   }
 
@@ -1437,7 +1455,7 @@ button:disabled {
     box-sizing: border-box;
     padding: 10px 12px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius-control);
   }
   .create-row .btn-primary {
     width: 100%;
@@ -1490,7 +1508,7 @@ button:disabled {
 }
 
 .title-link:hover .title {
-  color: var(--a);
+  color: var(--color-link);
 }
 
 /* ── 🔊 발음 듣기 (브라우저 TTS) ── */
@@ -1502,7 +1520,7 @@ button:disabled {
   margin-left: 4px;
   vertical-align: middle;
   user-select: none;
-  transition: opacity 0.12s ease, transform 0.12s ease;
+  transition: opacity var(--motion-duration-state) ease;
 }
 
 .speak-btn.lg {
@@ -1513,8 +1531,6 @@ button:disabled {
 .speak-btn:hover,
 .speak-btn:focus-visible {
   opacity: 1;
-  transform: scale(1.12);
-  outline: none;
 }
 
 .speak-btn-label {
@@ -1537,14 +1553,14 @@ button:disabled {
   justify-content: center;
   gap: 8px;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: #fff;
   border: 1px solid var(--border);
   color: var(--ink-2);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+  transition: border-color var(--motion-duration-state) ease, background-color var(--motion-duration-state) ease, color var(--motion-duration-state) ease;
 }
 
 /* .speak-btn 기본형(작은 인라인 아이콘)을 액션 바 크기로 되돌린다 */
@@ -1558,15 +1574,14 @@ button:disabled {
 .speak-btn.study-action-btn:hover,
 .speak-btn.study-action-btn:focus-visible {
   transform: none;
-  border-color: var(--a);
-  color: var(--a);
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
 }
 
 .study-action-btn:hover,
 .study-action-btn:focus-visible {
-  border-color: var(--a);
-  color: var(--a);
-  outline: none;
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
 }
 
 /* 클래스명이 star-action인 이유: 덱 상세 목록의 .star-btn은 30×30 아이콘 버튼이고
@@ -1577,9 +1592,9 @@ button:disabled {
 }
 
 .star-action.on {
-  border-color: #e6b422;
-  background: #fffaeb;
-  color: #8c6404;   /* 11/25: #a97a06은 3.7:1 → 5.1:1 (ADR-066) */
+  border-color: var(--color-star-border);
+  background: var(--color-star-surface);
+  color: var(--color-star-text);   /* 11/25: #a97a06은 3.7:1 → 5.1:1 (ADR-066) */
 }
 
 .star-action:disabled {
@@ -1589,12 +1604,12 @@ button:disabled {
 
 /* 고른 답 표시 — 세션 중에는 답이 확정이 아니라 '지금 고른 것'이라 되돌아왔을 때 보여야 한다 */
 .answer-no.picked {
-  border-color: #b0485c;
-  background: #fdf3f5;
+  border-color: var(--color-danger);
+  background: var(--color-danger-surface);
 }
 
 .answer-yes.picked {
-  box-shadow: 0 0 0 3px rgba(61, 62, 150, 0.25), 0 8px 20px -8px rgba(61, 62, 150, 0.6);
+  box-shadow: inset 0 0 0 2px var(--color-on-go);
 }
 
 /* ── 9/17 복습 카드 스와이프 (Quizlet식: 오른쪽 = 알아요, 왼쪽 = 몰라요) ──
@@ -1604,7 +1619,7 @@ button:disabled {
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 0.18s ease, box-shadow 0.12s ease;
+  transition: transform var(--motion-duration-swipe) ease;
 }
 
 .study-card.dragging {
@@ -1614,31 +1629,30 @@ button:disabled {
 
 /* 확정된 스와이프: 밀던 방향으로 화면 밖까지 날아간다 (Quizlet식). 다음 카드는 전환 없이 제자리에서 뜬다 */
 .study-card.flying {
-  transition: transform 0.22s ease-in;
+  transition: transform var(--motion-duration-swipe) ease-in;
 }
 
 .swipe-tag {
   position: absolute;
   top: 18px;
   padding: 6px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   border: 2px solid currentColor;
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.02em;
   opacity: 0;
   pointer-events: none;
 }
 
 .swipe-tag.yes {
   right: 18px;
-  color: var(--a);
+  color: var(--color-success);
   transform: rotate(8deg);
 }
 
 .swipe-tag.no {
   left: 18px;
-  color: #b0485c;
+  color: var(--color-danger);
   transform: rotate(-8deg);
 }
 
@@ -1664,7 +1678,7 @@ button:disabled {
     padding: 1px 6px;
     border: 1px solid var(--border);
     border-bottom-width: 2px;
-    border-radius: 6px;
+    border-radius: var(--radius-control);
     background: #fff;
   }
 }
@@ -1679,7 +1693,7 @@ button:disabled {
 
 .nav-btn {
   padding: 9px 16px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: #fff;
   border: 1px solid var(--border);
   color: var(--ink-2);
@@ -1690,9 +1704,8 @@ button:disabled {
 
 .nav-btn:hover:not(:disabled),
 .nav-btn:focus-visible:not(:disabled) {
-  border-color: var(--a);
-  color: var(--a);
-  outline: none;
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
 }
 
 .nav-btn:disabled {
@@ -1709,7 +1722,7 @@ button:disabled {
 /* ── 퀴즈 ── */
 .mode-btn {
   padding: 11px 18px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: #fff;
   border: 1px solid var(--border);
   color: var(--ink-2);
@@ -1719,14 +1732,14 @@ button:disabled {
 }
 
 .mode-btn:hover {
-  border-color: var(--a);
-  color: var(--a);
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
 }
 
 .quiz-setup {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   padding: 36px 40px;
   display: flex;
   flex-direction: column;
@@ -1763,8 +1776,8 @@ button:disabled {
 .quiz-card {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: 0 1px 2px rgba(26, 27, 38, 0.03), 0 14px 34px -18px rgba(26, 27, 38, 0.12);
+  border-radius: var(--radius-card);
+  box-shadow: none;
   padding: 36px 40px 30px;
   margin-bottom: 16px;
 }
@@ -1773,7 +1786,6 @@ button:disabled {
   margin: 0 0 10px;
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
@@ -1797,24 +1809,23 @@ button:disabled {
   gap: 12px;
   text-align: left;
   padding: 16px 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   border: 1.5px solid var(--border);
-  background: #fcfcfd;
+  background: var(--color-surface-base);
   font-size: 16px;
   font-weight: 500;
   color: var(--ink-2);
-  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+  transition: border-color var(--motion-duration-state) ease, background-color var(--motion-duration-state) ease;
 }
 
 .choice:not(:disabled):hover {
-  border-color: var(--a);
-  transform: translateY(-1px);
+  border-color: var(--color-border-strong);
 }
 
 .choice-num {
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   background: var(--a-soft);
   color: var(--a);
   font-size: 12px;
@@ -1826,24 +1837,24 @@ button:disabled {
 }
 
 .choice.correct {
-  border-color: #2f9e6b;
-  background: #eef9f3;
-  color: #1f7a50;
+  border-color: var(--color-success);
+  background: var(--color-success-surface);
+  color: var(--color-success);
 }
 
 .choice.correct .choice-num {
-  background: #237f55;   /* 흰 숫자 3.4:1 → 5.0:1 (ADR-066) */
+  background: var(--color-success);   /* 흰 숫자 3.4:1 → 5.0:1 (ADR-066) */
   color: #fff;
 }
 
 .choice.wrong {
-  border-color: #d45a72;
-  background: #fdf1f4;
-  color: #b0485c;
+  border-color: var(--color-danger);
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
 }
 
 .choice.wrong .choice-num {
-  background: #bd4560;   /* 흰 숫자 3.8:1 → 5.0:1 (ADR-066) */
+  background: var(--color-danger);   /* 흰 숫자 3.8:1 → 5.0:1 (ADR-066) */
   color: #fff;
 }
 
@@ -1858,7 +1869,7 @@ button:disabled {
   gap: 16px;
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid #f1f1f5;
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 .quiz-feedback p {
@@ -1868,11 +1879,11 @@ button:disabled {
 }
 
 .quiz-feedback .ok {
-  color: #1f7a50;
+  color: var(--color-success);
 }
 
 .quiz-feedback .ng {
-  color: #b0485c;
+  color: var(--color-danger);
 }
 
 @media (max-width: 640px) {
@@ -1898,30 +1909,30 @@ button:disabled {
 .typing-input {
   flex: 1;
   padding: 16px 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   border: 1.5px solid var(--border);
-  background: #fcfcfd;
+  background: var(--color-surface-base);
   font-size: 18px;
   font-weight: 500;
   color: var(--ink-2);
-  transition: border-color 0.12s ease, background 0.12s ease;
+  transition: border-color var(--motion-duration-state) ease, background-color var(--motion-duration-state) ease;
 }
 
 .typing-input:focus {
-  border-color: var(--a);
+  border-color: var(--color-link);
   background: #fff;
 }
 
 .typing-input.ok {
-  border-color: #2f9e6b;
-  background: #eef9f3;
-  color: #1f7a50;
+  border-color: var(--color-success);
+  background: var(--color-success-surface);
+  color: var(--color-success);
 }
 
 .typing-input.ng {
-  border-color: #d45a72;
-  background: #fdf1f4;
-  color: #b0485c;
+  border-color: var(--color-danger);
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
   text-decoration: line-through;
 }
 
@@ -1963,9 +1974,9 @@ button:disabled {
 .import-text {
   width: 100%;
   padding: 16px 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   border: 1.5px solid var(--border);
-  background: #fcfcfd;
+  background: var(--color-surface-base);
   font-family: inherit;
   font-size: 15px;
   line-height: 1.6;
@@ -1975,7 +1986,7 @@ button:disabled {
 }
 
 .import-text:focus {
-  border-color: var(--a);
+  border-color: var(--color-link);
   background: #fff;
 }
 
@@ -2003,7 +2014,7 @@ button:disabled {
 .activity-bar {
   width: 100%;
   border-radius: 4px 4px 2px 2px;
-  background: #ececf2;
+  background: var(--color-border-subtle);
 }
 
 .activity-bar.on {
@@ -2020,7 +2031,7 @@ button:disabled {
 
 .deck-progress {
   padding: 12px 0 2px;
-  border-bottom: 1px solid #f4f4f8;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .deck-progress:last-child {
@@ -2076,7 +2087,6 @@ button:disabled {
   margin: 0 0 14px;
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
@@ -2092,13 +2102,12 @@ button:disabled {
   border-radius: 99px;
   border: 3px solid transparent;
   box-shadow: 0 0 0 1px var(--border);
-  transition: transform 0.12s ease;
+  transition: box-shadow var(--motion-duration-state) ease;
 }
 
 .swatch.on {
   border-color: #fff;
   box-shadow: 0 0 0 2px var(--ink-2);
-  transform: scale(1.08);
 }
 
 .voice-select {
@@ -2108,7 +2117,7 @@ button:disabled {
   min-width: 0;
   max-width: 420px;
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: #fff;
   font-family: inherit;
@@ -2137,7 +2146,7 @@ button:disabled {
   gap: 6px;
   margin-left: 8px;
   opacity: 1;   /* 9/17: 0.35였는데 폰·PC 모두 버튼이 있는지 안 보였다 (사용자 지적 9/14) — 항상 표시 */
-  transition: opacity 0.12s ease;
+  transition: opacity var(--motion-duration-state) ease;
 }
 
 .word-row:hover .row-actions,
@@ -2149,7 +2158,7 @@ button:disabled {
 .del-btn {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   font-size: 15px;
   display: inline-flex;
   align-items: center;
@@ -2161,21 +2170,21 @@ button:disabled {
 }
 
 .star-btn.on {
-  color: #bd820d;   /* 11/25: 별 아이콘 2.1:1 → 페이지 배경에서도 3.2:1 (그림은 3:1이 기준, ADR-066) */
+  color: var(--color-star);   /* 11/25: 별 아이콘 2.1:1 → 페이지 배경에서도 3.2:1 (그림은 3:1이 기준, ADR-066) */
 }
 
 .star-btn:hover,
 .del-btn:hover {
-  background: #f2f2f6;
+  background: var(--color-surface-tint);
 }
 
 .del-btn:hover {
-  color: #b0485c;
+  color: var(--color-danger);
 }
 
 .danger-link {
   font-size: 12.5px;
-  color: #b0485c;
+  color: var(--color-danger);
   opacity: 0.7;
 }
 
@@ -2188,7 +2197,7 @@ button:disabled {
 .count-input {
   width: 92px;
   padding: 8px 12px;
-  border-radius: 99px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: #fff;
   text-align: center;
@@ -2199,7 +2208,7 @@ button:disabled {
 }
 
 .count-input:focus {
-  border-color: var(--a);
+  border-color: var(--color-link);
 }
 
 /* 구글 로그인 버튼 (ADR-047) — 아이콘+텍스트 정렬 */
@@ -2208,20 +2217,20 @@ button:disabled {
 /* 프로필 팝오버 (아바타 클릭) */
 .avatar-btn { border: none; cursor: pointer; }
 .pp-nick { font-weight: 700; margin: 0 0 2px; font-size: 15px; overflow-wrap: anywhere; }
-.pp-email { font-size: 13px; color: #667; margin: 0 0 10px; word-break: break-all; }
+.pp-email { font-size: 13px; color: var(--color-text-muted); margin: 0 0 10px; word-break: break-all; }
 /* 배지와 가입일이 한 줄에 안 들어가면(일본어·영어) 가입일을 다음 줄로 — 예전엔 배지 안에서 글자가 두 줄로 깨졌다 (11/15 점검에서 실측) */
 .pp-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 0; font-size: 12px; color: var(--muted); }
-.pp-badge { background: var(--a-soft, #eef); color: var(--a, #55c); padding: 2px 9px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.pp-badge { background: var(--a-soft); color: var(--a); padding: 2px 9px; border-radius: var(--radius-control); font-weight: 600; white-space: nowrap; }
 
 /* 덱 공개 범위 셀렉트 (덱 상세) */
-.vis-select { font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(0,0,0,.15); background: #fff; color: inherit; cursor: pointer; }
+.vis-select { font-size: 12.5px; padding: 4px 8px; border-radius: var(--radius-control); border: 1px solid var(--color-border-subtle); background: #fff; color: inherit; cursor: pointer; }
 
 /* 파일로 덱 만들기 (백로그 ㉒) */
-.file-pick { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 2px dashed rgba(0,0,0,.2); border-radius: 12px; cursor: pointer; font-weight: 600; color: var(--a, #55c); }
-.file-pick:hover { border-color: var(--a, #55c); background: var(--a-soft, #eef); }
+.file-pick { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 2px dashed var(--color-border-strong); border-radius: var(--radius-control); cursor: pointer; font-weight: 600; color: var(--a); }
+.file-pick:hover { border-color: var(--color-border-strong); background: var(--a-soft); }
 .file-pick input[type="file"] { display: none; }
-.btn-ghost-link { display: inline-flex; align-items: center; padding: 9px 14px; border: 1px solid rgba(0,0,0,.15); border-radius: 10px; text-decoration: none; font-size: 13.5px; color: inherit; white-space: nowrap; }
-.btn-ghost-link:hover { border-color: var(--a, #55c); color: var(--a, #55c); }
+.btn-ghost-link { display: inline-flex; align-items: center; padding: 9px 14px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control); text-decoration: none; font-size: 13.5px; color: inherit; white-space: nowrap; }
+.btn-ghost-link:hover { border-color: var(--color-border-strong); color: var(--color-ink); }
 
 /* 후리가나 (ruby) — 목록에서 단어 위에 작게 */
 ruby rt { font-size: 0.56em; color: var(--muted-2); font-weight: 500; user-select: none; }
@@ -2229,41 +2238,41 @@ ruby rt { font-size: 0.56em; color: var(--muted-2); font-weight: 500; user-selec
 /* 듣기 받아쓰기 (백로그 ⑭ — 시험지 레이아웃) */
 .listen-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
 .listen-sheet { display: flex; flex-direction: column; gap: 6px; }
-.listen-row { display: grid; grid-template-columns: 30px 40px 1fr 1fr auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 10px; }
-.listen-row.playing { background: var(--a-soft, #eef); }
+.listen-row { display: grid; grid-template-columns: 30px 40px 1fr 1fr auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: var(--radius-control); }
+.listen-row.playing { background: var(--a-soft); }
 .listen-row input { min-width: 0; }
-.listen-play { border: 1px solid rgba(0,0,0,.15); background: #fff; border-radius: 8px; padding: 6px 0; cursor: pointer; font-size: 14px; }
-.listen-play:hover { border-color: var(--a, #55c); }
+.listen-play { border: 1px solid var(--color-border-subtle); background: #fff; border-radius: var(--radius-control); padding: 6px 0; cursor: pointer; font-size: 14px; }
+.listen-play:hover { border-color: var(--color-border-strong); }
 .listen-marks { font-size: 13px; white-space: nowrap; }
-.listen-answer { margin: 0 0 4px 78px; font-size: 13px; color: #99566a; }
+.listen-answer { margin: 0 0 4px 78px; font-size: 13px; color: var(--color-danger); }
 @media (max-width: 640px) { .listen-row { grid-template-columns: 24px 36px 1fr 1fr auto; } .listen-answer { margin-left: 60px; } }
 
 /* 덱 일괄 공개 전환 (선택 모드) */
-.select-toggle.on { border-color: var(--a, #55c); color: var(--a, #55c); }
-.bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -6px 0 14px; padding: 10px 12px; background: var(--a-soft, #eef); border-radius: 12px; font-size: 13.5px; }
-.bulk-sep { color: #99a; }
-.deck-card.selected { outline: 2px solid var(--a, #55c); }
-.pick-mark { position: absolute; top: 10px; right: 12px; font-size: 15px; color: var(--a, #55c); }
+.select-toggle.on { border-color: var(--a); color: var(--a); }
+.bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -6px 0 14px; padding: 10px 12px; background: var(--a-soft); border-radius: var(--radius-card); font-size: 13.5px; }
+.bulk-sep { color: var(--color-text-muted); }
+.deck-card.selected { outline: 2px solid var(--a); }
+.pick-mark { position: absolute; top: 10px; right: 12px; font-size: 15px; color: var(--a); }
 .deck-card { position: relative; }
 
 /* ===== 덱·카드 인라인 수정 (8/28) ===== */
 .edit-btn {
-  border: 1px solid #d8d8e2;
+  border: 1px solid var(--color-border-subtle);
   background: #fff;
-  color: #666;
-  border-radius: 7px;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-control);
   padding: 3px 10px;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
-.edit-btn:hover { border-color: var(--a, #5b5bd6); color: var(--a, #5b5bd6); }
+.edit-btn:hover { border-color: var(--color-border-strong); color: var(--color-ink); }
 h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
 
 .deck-desc {
   margin: 2px 0 6px;
-  color: var(--muted, #6b7280);
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
@@ -2275,8 +2284,8 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
 }
 .deck-edit-form input {
   padding: 9px 12px;
-  border: 1.5px solid #d8d8e2;
-  border-radius: 9px;
+  border: 1.5px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
   font-size: 15px;
 }
 .deck-edit-form input:first-child { font-size: 19px; font-weight: 700; }
@@ -2286,8 +2295,8 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
   flex: 1;
   min-width: 0;
   padding: 8px 10px;
-  border: 1.5px solid #d8d8e2;
-  border-radius: 8px;
+  border: 1.5px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
   font-size: 14.5px;
 }
 .word-row.row-edit .row-actions { opacity: 1; display: flex; gap: 6px; align-items: center; }
@@ -2303,18 +2312,18 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
   margin: 22px 0 8px;
 }
 .pager button {
-  border: 1px solid #d8d8e2;
+  border: 1px solid var(--color-border-subtle);
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 6px 12px;
   font-size: 13.5px;
   cursor: pointer;
-  color: #555;
+  color: var(--color-text-secondary);
 }
-.pager button:hover:not(:disabled) { border-color: var(--a, #5b5bd6); color: var(--a, #5b5bd6); }
+.pager button:hover:not(:disabled) { border-color: var(--color-border-strong); color: var(--color-ink); }
 .pager button.active {
-  background: var(--a, #5b5bd6);
-  border-color: var(--a, #5b5bd6);
+  background: var(--a);
+  border-color: var(--a);
   color: #fff;
   font-weight: 700;
 }
@@ -2332,19 +2341,19 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  border: 1px solid #e2e2ea;
+  border: 1px solid var(--color-border-subtle);
   background: #fff;
-  border-radius: 99px;
+  border-radius: var(--radius-control);
   padding: 6px 13px;
   font-size: 13.5px;
-  color: #555;
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
-.folder-chip:hover { border-color: var(--a, #5b5bd6); }
+.folder-chip:hover { border-color: var(--color-border-strong); }
 .folder-chip.active {
-  background: var(--a-soft, #ececf7);
-  border-color: var(--a, #5b5bd6);
-  color: var(--a, #5b5bd6);
+  background: var(--a-soft);
+  border-color: var(--a);
+  color: var(--a);
   font-weight: 700;
 }
 .folder-chip-name { font: inherit; color: inherit; cursor: pointer; }
@@ -2368,7 +2377,7 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
 .home-panel {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   padding: 20px 22px;
 }
 .panel-head {
@@ -2377,14 +2386,14 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
   justify-content: space-between;
   margin-bottom: 10px;
 }
-.panel-head h2 { margin: 0; font-size: 16px; letter-spacing: -0.02em; }
-.panel-sub { font-size: 12.5px; color: var(--muted, #9a9ba8); }
+.panel-head h2 { margin: 0; font-size: 16px; }
+.panel-sub { font-size: 12.5px; color: var(--color-text-muted); }
 .recent-row {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 11px 2px;
-  border-top: 1px solid #f1f1f5;
+  border-top: 1px solid var(--color-border-subtle);
 }
 .recent-row:first-of-type { border-top: none; }
 .recent-info { flex: 1; min-width: 0; }
@@ -2399,11 +2408,11 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
   white-space: nowrap;
 }
 .recent-title:hover { color: var(--a); }
-.recent-meta { margin: 3px 0 0; font-size: 12.5px; color: var(--muted, #9a9ba8); }
+.recent-meta { margin: 3px 0 0; font-size: 12.5px; color: var(--color-text-muted); }
 .resume-btn {
   flex-shrink: 0;
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: var(--a-soft);
   color: var(--a);
   font-size: 13px;
@@ -2416,7 +2425,7 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
   align-items: center;
   gap: 11px;
   padding: 10px 2px;
-  border-top: 1px solid #f1f1f5;
+  border-top: 1px solid var(--color-border-subtle);
   text-decoration: none;
   color: inherit;
 }
@@ -2425,8 +2434,8 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
 .folder-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .folder-row-name { font-weight: 700; font-size: 14px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .folder-row-name:hover { color: var(--a); }
-.folder-row-meta { font-size: 12px; color: var(--muted, #9a9ba8); margin-top: 2px; }
-.folder-row-arrow { color: #c6c7d2; font-size: 17px; }
+.folder-row-meta { font-size: 12px; color: var(--color-text-muted); margin-top: 2px; }
+.folder-row-arrow { color: var(--color-border-strong); font-size: 17px; }
 
 @media (max-width: 768px) {
   .home-2col { grid-template-columns: minmax(0, 1fr); }
@@ -2434,17 +2443,17 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
 
 /* ── 폴더에 덱 담기 (8/30) — 빈 폴더에서 덱을 "가져올" 동선이 없던 구멍 수리 ── */
 .deck-add-card {
-  border: 1.5px dashed #c9c9dd;
-  background: #fbfbfe;
+  border: 1.5px dashed var(--color-border-strong);
+  background: var(--color-surface-page);
   cursor: pointer;
   font: inherit;
   box-shadow: none;
 }
 .deck-add-card:hover {
-  border-color: var(--a, #5b5bd6);
-  background: var(--a-soft, #ececf7);
+  border-color: var(--color-border-strong);
+  background: var(--a-soft);
 }
-.deck-add-card .add-plus { font-size: 24px; color: var(--a, #5b5bd6); line-height: 1; }
+.deck-add-card .add-plus { font-size: 24px; color: var(--a); line-height: 1; }
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -2457,14 +2466,15 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
 }
 .modal-panel {
   background: #fff;
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   padding: 22px 24px;
   width: min(560px, 100%);
   max-height: min(640px, 90vh);
   overflow-y: auto;   /* 화면이 낮으면(가로로 든 폰) 창 안에서 스크롤 — 예전엔 아래 버튼이 창 밖으로 나갔다 */
   display: flex;
   flex-direction: column;
-  box-shadow: 0 24px 60px -24px rgba(26, 27, 38, 0.4);
+  box-shadow: none;
+  border: 1px solid var(--color-border-strong);
 }
 .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .modal-head h2 { margin: 0; font-size: 17px; }
@@ -2473,21 +2483,21 @@ h1 .edit-btn { margin-left: 10px; vertical-align: 6px; }
 .picker-tools input {
   flex: 1;
   min-width: 160px;
-  border: 1px solid var(--border, #e2e2ea);
-  border-radius: 10px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
   padding: 8px 12px;
   font-size: 13.5px;
 }
 .pick-list {
   overflow-y: auto;
-  border: 1px solid var(--border, #e2e2ea);
-  border-radius: 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
   padding: 4px;
   flex: 1;
   min-height: 120px;
 }
-.pick-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-.pick-row:hover { background: #f5f5fb; }
+.pick-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius-control); cursor: pointer; font-size: 14px; }
+.pick-row:hover { background: var(--color-surface-tint); }
 .pick-title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick-where { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
@@ -2499,41 +2509,41 @@ button.mode-btn { cursor: pointer; font-family: inherit; }
 .sheet-lead { margin: 0 0 14px; font-size: 13px; }
 .sheet-form { display: flex; flex-direction: column; gap: 12px; }
 .sheet-field { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
-.sheet-label { min-width: 56px; font-weight: 700; color: var(--ink-2, #444); }
+.sheet-label { min-width: 56px; font-weight: 700; color: var(--color-ink); }
 .sheet-choice { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.sheet-choice.off { color: #b4b5c2; cursor: default; }
-.sheet-select { border: 1px solid var(--border, #e2e2ea); border-radius: 10px; padding: 7px 10px; font-size: 14px; background: #fff; }
+.sheet-choice.off { color: var(--color-border-strong); cursor: default; }
+.sheet-select { border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control); padding: 7px 10px; font-size: 14px; background: #fff; }
 .sheet-check { gap: 8px; cursor: pointer; }
 .sheet-note { margin: 14px 0 0; font-size: 12.5px; }
 .sheet-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 
 /* 📝 온라인 시험지 (3단계, 11/14) */
 .answer-buttons.single { grid-template-columns: 1fr; }
-.otest-summary { margin: 0 0 14px; padding: 12px 16px; background: var(--a-soft, #eef); border-radius: 12px; }
-.otest-star-note { font-size: 14px; color: var(--ink-2, #444); }
-.otest-sheet { display: flex; flex-direction: column; border: 1px solid var(--border, #e2e2ea); border-radius: 14px; background: #fff; overflow: hidden; }
+.otest-summary { margin: 0 0 14px; padding: 12px 16px; background: var(--a-soft); border-radius: var(--radius-card); }
+.otest-star-note { font-size: 14px; color: var(--color-ink); }
+.otest-sheet { display: flex; flex-direction: column; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); background: #fff; overflow: hidden; }
 .otest-head, .otest-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px 10px; align-items: center; padding: 10px 14px; }
 .otest-sheet.jp .otest-head, .otest-sheet.jp .otest-row { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); }
-.otest-head { background: #f6f6f9; font-size: 12.5px; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--border, #e2e2ea); }
-.otest-row + .otest-row { border-top: 1px solid #f0f0f4; }
-.otest-row.ok { background: #f3faf5; }
-.otest-row.wrong { background: #fdf4f6; }
+.otest-head { background: var(--color-surface-tint); font-size: 12.5px; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--color-border-subtle); }
+.otest-row + .otest-row { border-top: 1px solid var(--color-border-subtle); }
+.otest-row.ok { background: var(--color-success-surface); }
+.otest-row.wrong { background: var(--color-danger-surface); }
 .otest-no { color: var(--muted-2); font-size: 13px; text-align: center; }
-.otest-word { font-size: 17px; font-weight: 700; color: var(--ink-2, #333); overflow-wrap: anywhere; }
+.otest-word { font-size: 17px; font-weight: 700; color: var(--color-ink); overflow-wrap: anywhere; }
 .otest-word.jp { font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 19px; }
-.otest-input { min-width: 0; width: 100%; box-sizing: border-box; border: 1px solid var(--border, #e2e2ea); border-radius: 9px; padding: 8px 10px; font-size: 15px; background: #fff; color: inherit; }
-.otest-input:focus { outline: 2px solid var(--a-soft, #dde); border-color: var(--a, #55c); }
+.otest-input { min-width: 0; width: 100%; box-sizing: border-box; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control); padding: 8px 10px; font-size: 15px; background: #fff; color: inherit; }
+.otest-input:focus { outline: none; border-color: var(--color-link); box-shadow: inset 0 0 0 1px var(--color-link); }
 .otest-input:disabled { background: transparent; }
-.otest-input.bad { border-color: #e2a3b0; color: #b0485c; text-decoration: line-through; text-decoration-color: rgba(176, 72, 92, 0.5); }
-.otest-noread { color: #c4c4cf; text-align: center; background: #f3f3f6; border-radius: 9px; padding: 8px 0; }
+.otest-input.bad { border-color: var(--color-danger); color: var(--color-danger); text-decoration: line-through; text-decoration-color: var(--color-danger); }
+.otest-noread { color: var(--color-border-strong); text-align: center; background: var(--color-surface-tint); border-radius: var(--radius-control); padding: 8px 0; }
 .otest-answer { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; font-size: 13.5px; }
-.otest-correct { color: #555; overflow-wrap: anywhere; }
-.otest-row.wrong .otest-correct { color: #99566a; font-weight: 600; }
+.otest-correct { color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.otest-row.wrong .otest-correct { color: var(--color-danger); font-weight: 600; }
 .otest-override { padding: 4px 10px; font-size: 12.5px; }
 /* 채점 뒤 '틀린 것만 보기' — 비슷하게 쓴 답(확인할 것)을 위, 틀린 답을 아래로 묶어 보여 준다 (ADR-066) */
 .otest-filter { display: flex; width: fit-content; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
 .otest-filter input { width: 16px; height: 16px; margin: 0; accent-color: var(--a); }
-.otest-group { margin: 0; padding: 9px 14px; font-size: 13px; font-weight: 700; color: var(--sub); background: #f6f6f9; border-top: 1px solid var(--border, #e2e2ea); }
+.otest-group { margin: 0; padding: 9px 14px; font-size: 13px; font-weight: 700; color: var(--sub); background: var(--color-surface-tint); border-top: 1px solid var(--color-border-subtle); }
 @media (max-width: 640px) {
   .otest-head { display: none; }
   .otest-row, .otest-sheet.jp .otest-row { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); padding: 10px; }
@@ -2544,14 +2554,14 @@ button.mode-btn { cursor: pointer; font-family: inherit; }
 }
 
 .bulk-move {
-  border: 1px solid #d8d8e2;
-  border-radius: 8px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
   padding: 5px 8px;
   font-size: 13px;
   background: #fff;
-  color: #555;
+  color: var(--color-text-secondary);
 }
-.bulk-danger { color: #b0485c !important; }
+.bulk-danger { color: var(--color-danger) !important; }
 
 /* ── 위험 구역 (되돌릴 수 없는 동작) ── */
 .danger-zone {
@@ -2564,7 +2574,7 @@ button.mode-btn { cursor: pointer; font-family: inherit; }
   margin: 0 0 8px;
   font-size: 15px;
   font-weight: 700;
-  color: #b0485c;
+  color: var(--color-danger);
 }
 
 .danger-zone .muted {
@@ -2575,21 +2585,20 @@ button.mode-btn { cursor: pointer; font-family: inherit; }
 
 .danger-btn {
   padding: 10px 18px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: #fff;
-  border: 1px solid #e0c3ca;
-  color: #b0485c;
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-danger);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background-color var(--motion-duration-state) ease, border-color var(--motion-duration-state) ease;
 }
 
 .danger-btn:hover:not(:disabled),
 .danger-btn:focus-visible:not(:disabled) {
-  background: #fdf3f5;
-  border-color: #b0485c;
-  outline: none;
+  background: var(--color-danger-surface);
+  border-color: var(--color-danger);
 }
 
 .danger-btn:disabled {
@@ -2616,15 +2625,14 @@ button.mode-btn { cursor: pointer; font-family: inherit; }
 
 .pw-form input {
   padding: 11px 13px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: #fff;
   font-size: 14px;
 }
 
 .pw-form input:focus-visible {
-  border-color: var(--a);
-  outline: none;
+  border-color: var(--color-link);
 }
 
 .pw-form .pw-note {
@@ -2649,7 +2657,7 @@ button.mode-btn { cursor: pointer; font-family: inherit; }
   color: var(--ink-2);
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 5px 8px;
 }
 .auth-lang {
@@ -2667,16 +2675,16 @@ button.mode-btn { cursor: pointer; font-family: inherit; }
   padding: 6px 6px 6px 16px;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
 }
-.search-page-form:focus-within { border-color: var(--a); }
+.search-page-form:focus-within { border-color: var(--color-link); }
 .search-page-form input { flex: 1; min-width: 0; border: 0; outline: none; background: none; padding: 8px 0; font-size: 15px; color: var(--ink-2); }
 .search-section { margin-bottom: 30px; }
 .search-section h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; margin: 0 0 12px; }
-.search-more { color: var(--a); font-weight: 600; font-size: 14px; text-decoration: none; }
+.search-more { color: var(--color-link); font-weight: 600; font-size: 14px; text-decoration: none; }
 .search-more:hover { text-decoration: underline; }
-button.search-more.as-link { border: none; background: none; padding: 0; font: inherit; font-weight: 600; font-size: 14px; color: var(--a); cursor: pointer; }
-.search-count { font-size: 12px; font-weight: 600; color: var(--sub); background: #f1f1f5; padding: 1px 9px; border-radius: 99px; }
+button.search-more.as-link { border: none; background: none; padding: 0; font: inherit; font-weight: 600; font-size: 14px; color: var(--color-link); cursor: pointer; }
+.search-count { font-size: 12px; font-weight: 600; color: var(--sub); background: var(--color-surface-tint); padding: 1px 9px; border-radius: var(--radius-control); }
 
 /* 학습 랭킹 (11/14, ADR-059) — 홈 맨 아래 줄의 세 번째 카드 + 왼쪽 메뉴 '랭킹' 화면 */
 .stats-3col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -2697,17 +2705,63 @@ button.search-more.as-link { border: none; background: none; padding: 0; font: i
 .rank-mini li.me { color: var(--a); font-weight: 700; }
 .rank-mini-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-width: 640px; }
-.rank-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 16px; background: #fff; border: 1px solid var(--border); border-radius: 12px; }
+.rank-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 16px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-card); }
 .rank-row.me { border-color: var(--a); background: var(--a-soft); }
 .rank-no { font-size: 18px; font-weight: 700; text-align: center; color: var(--ink-2); }
 .rank-name { min-width: 0; display: flex; align-items: center; font-weight: 600; color: var(--ink-2); }
 .rank-nick { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank-me { flex-shrink: 0; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: var(--a); color: #fff; font-size: 11.5px; font-weight: 700; }
+.rank-me { flex-shrink: 0; margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-control); background: var(--a); color: #fff; font-size: 11.5px; font-weight: 700; }
 .rank-points { font-weight: 700; color: var(--a); white-space: nowrap; }
 .rank-gap { text-align: center; color: var(--muted); }
 
 /* 설정: 닉네임 바꾸기 (11/15) */
 .nick-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 6px; }
 .nick-row label { font-size: 13.5px; font-weight: 600; color: var(--sub); }
-.nick-row input { flex: 1 1 180px; max-width: 320px; min-width: 0; padding: 10px 13px; border-radius: 11px; border: 1px solid var(--border); background: #fff; font: inherit; font-size: 14.5px; color: var(--ink-2); }
-.nick-row input:focus-visible { outline: 2px solid var(--a); outline-offset: 1px; }
+.nick-row input { flex: 1 1 180px; max-width: 320px; min-width: 0; padding: 10px 13px; border-radius: var(--radius-control); border: 1px solid var(--border); background: #fff; font: inherit; font-size: 14.5px; color: var(--ink-2); }
+.nick-row input:focus-visible { outline: 2px solid var(--color-link); outline-offset: 1px; }
+
+/* ── 디자인 기준표 '잉크와 민트'에서 더한 상태 (ADR-068) ── */
+/* 화면마다 하나뿐인 주요 동작 = 초록 (홈의 복습 시작 .cta, 학습의 알아요 .answer-yes, 덱 화면의 낱말카드 .mode-primary) */
+.btn-primary.mode-primary:not(:disabled) { background: var(--color-action-go); color: var(--color-on-go); }
+.btn-primary.mode-primary:hover:not(:disabled),
+.answer-yes:hover:not(:disabled) { background: var(--color-action-go-hover); }
+.answer-no:hover:not(:disabled) { border-color: var(--color-border-strong); }
+.answer-no.picked { box-shadow: inset 0 0 0 1px var(--color-danger); }   /* 고른 표시는 색만이 아니라 두꺼운 테두리로 */
+
+/* 움직임 줄이기를 켠 사용자: 카드 밀기·진행 막대·색 전환까지 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 이모지 대신 들어간 SVG 아이콘 자리 (ADR-068 — 🔊·🔇·🗑·🌐·📁) */
+.del-btn svg,
+.folder-chip-op svg,
+.listen-play svg { display: block; margin: 0 auto; }
+.folder-chip-name { display: inline-flex; align-items: center; gap: 5px; }
+.folder-row-icon { display: inline-flex; color: var(--color-text-muted); }
+.lang-switch svg { flex-shrink: 0; }
+.speak-btn svg { display: inline-block; vertical-align: -3px; }
+.speak-btn.lg svg,
+.study-action-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+/* 채점 표시 ○ × (components/Mark.tsx) — 모양으로도 구분되고 색은 맞음·틀림 토큰 */
+.mark { display: inline-block; min-width: 1.1em; text-align: center; font-weight: 700; }
+.mark-ok { color: var(--color-success); }
+.mark-ng { color: var(--color-danger); }
+
+/* 숫자는 칸 폭이 같은 숫자(tabular) — 세로로 늘어선 숫자가 흔들리지 않게 */
+.ladder-col .count,
+.word-idx,
+.rank-no,
+.rank-points,
+.otest-no,
+.stat-card .value .big,
+.hero-count .big,
+.activity-axis { font-variant-numeric: tabular-nums; }

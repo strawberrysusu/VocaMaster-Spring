@@ -2448,3 +2448,13 @@ PR #44 배포 뒤 Codex가 `cdc5ba5`를 검산해 네 가지를 재현했다. �
   - 고른 버튼은 진한 글자 + 테마색 밑줄. 테마색 글자는 틸 테마(#2f8f83)에서 배경 대비가 3.7:1이라 글자색으로 쓰지 않는다(ADR-065·066).
 - **⭐와 알아요/몰라요는 따로다:** 알아요/몰라요는 낱말카드 복습·퀴즈·타이핑의 연속 정답(3번)으로 정해지고, 온라인 시험은 ⭐만 바꾼다(ADR-053·063). 그래서 시험으로만 확인하는 사용자에게는 ⭐ 카드가 모두 몰라요 아래 모인다. 사용자와 확인하고 이 나눔은 바꾸지 않기로 했다(11/30).
 - **테스트:** E2E `deck.spec.ts` 1개 — 번호 유지, 주소·새로고침, 끈 줄 남김과 빠짐, 빈 안내, 별표 보기에서 추가하면 전체 보기.
+
+## ADR-068: 디자인 기준표 `DESIGN.md` — '잉크와 민트' (oh-my-design, Blinkist 참고, 12/8 사용자 선택)
+- **문제:** 화면이 AI가 만든 기본 모양에 가까웠다. 인디고 버튼 밑에 같은 색으로 번지는 그림자(`.cta`·`.answer-yes`), 18~22px 둥근 모서리와 겹 그림자(`.hero`·`.study-card`), 마우스를 올리면 떠오르는 덱 카드(`.deck-card:hover` translateY), 모든 화면의 진입 페이드(`.shell` fadeUp), 자간을 넓힌 작은 구역 이름(`.section-head` 0.06em). 색과 모양의 기준은 코드 곳곳에 흩어져 있었다.
+- **결정:** oh-my-design(OmD) 2.0.6의 omd-init으로 프로젝트 디자인 기준표 `DESIGN.md`(Core v2)와 근거 파일 `.omd/system/`을 둔다. 참고 서비스 후보 셋 — A 잉크와 민트(Blinkist), B 조용한 도구(DeepL), C 에디토리얼(밀당·Pretendard) — 을 같은 데이터·같은 화면(홈·덱 상세·학습 카드)에 입혀 비교했고, 사용자가 A를 골랐다(12/8).
+  - 참고값 (Blinkist, OmD 카탈로그 `verified_v2`, 2026-09-27 blinkist.com 측정): 글자 midnight `#033049`, 화면마다 하나뿐인 전환 버튼 green `#2ee081`(글자는 midnight), 링크·포커스 blue `#0266f2`, pale mint grey `#eff5f3`, surface neutral `#f9fbfa`, text secondary `#3b474a`, lightest grey `#e1e7ea`, light grey `#bac8ce`, raspberry `#c81e34`, 모서리 4~8px. 초록의 hover는 80%(`rgba(46,224,129,0.8)`)라 흰 바탕 위 결과색 `#58e69a`로 고정했다.
+  - 대비 때문에 바꾼 값: 흐린 글자 `#6d787e` → `#5d6a70`(`#f9fbfa` 위 4.4:1로 미달 → `#eff5f3` 위 5.06:1), 정답 글자 `#008566` → `#007a5e`(옅은 초록 바탕 위 4.94:1), 별 아이콘 `#b07a00`(흰 바탕 3.73:1, 그림 기준 3:1), 별표 버튼 글자 `#7a5600`(6.26:1). 기준표의 대비 짝 14쌍은 모두 기준 이상이다(직접 계산, OmD 채택 검사도 통과).
+  - 색의 뜻: 초록 = 시작·알아요(화면마다 하나), 노랑 = 별표, 빨강 = 몰라요·오답, 파랑 = 링크·키보드 포커스. 카드는 흰 바탕 + 1px 선, 그림자 없음, 모서리 버튼 6px·카드 8px, 마우스를 올려도 움직이지 않음, 진입 애니메이션 없음, `prefers-reduced-motion`이면 카드 밀기 이동도 끔.
+  - 글꼴은 그대로다: Noto Sans KR·Noto Sans JP·Zen Kaku Gothic New(Google Fonts, SIL OFL 1.1 — google/fonts 저장소의 `ofl/notosanskr`·`ofl/notosansjp`·`ofl/zenkakugothicnew` OFL.txt 확인, 12/8). C의 Pretendard는 외부 CDN과 운영 CSP 변경이 필요해 고르지 않았다.
+- **남은 결정:** 설정의 테마색 고르기(인디고·틸·네이비·퍼플, `frontend/src/lib/settings.ts`)를 남길지. 기준표에는 unresolved로 적어 두었다.
+- **적용 순서:** 1단계는 학습 카드 화면(`.study-fit` 안)만 새 기준으로 바꿔 사용자가 전·후를 본다. 확인되면 나머지 화면과 `:root` 변수를 옮기고 unslop으로 마감 점검을 한다.

@@ -1,0 +1,100 @@
+{
+  "checks": {
+    "assets_fonts_licenses": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "bound_system_authority": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "component_state_coverage": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "contrast": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "implementation_contract_complete": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "opaque_extension_preservation": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "portable_core_structure": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "reduced_motion": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "responsive_320_200": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "token_reference_closure": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "unknown_absence": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    }
+  },
+  "design_md_sha256": "e22a309ea40f8c1baed79e24582aaa128f1a2207e9151a1f9d2a9e2a51593064",
+  "graph_sha256": "d03a32ac851d59a6fdf9dacc80ea937466985a15e6a307947587ee136d706f67",
+  "groups": {
+    "components-states": {
+      "evidence": [
+        "frontend/src/index.css",
+        "frontend/src/pages/Study.tsx"
+      ],
+      "status": "covered"
+    },
+    "content-locales": {
+      "evidence": [
+        "frontend/src/i18n/index.ts"
+      ],
+      "status": "covered"
+    },
+    "experience": {
+      "evidence": [
+        "docs/decisions.md",
+        "frontend/src/App.tsx"
+      ],
+      "status": "covered"
+    },
+    "foundations": {
+      "evidence": [
+        "frontend/src/index.css",
+        "docs/decisions.md"
+      ],
+      "status": "covered"
+    },
+    "governance": {
+      "evidence": [
+        "docs/decisions.md"
+      ],
+      "status": "covered"
+    },
+    "layout-platforms": {
+      "evidence": [
+        "e2e/tests/layout.spec.ts",
+        "frontend/src/index.css"
+      ],
+      "status": "covered"
+    },
+    "typography-assets": {
+      "evidence": [
+        "frontend/index.html",
+        "frontend/src/index.css"
+      ],
+      "status": "covered"
+    }
+  },
+  "schema_version": "2.0.0"
+}
