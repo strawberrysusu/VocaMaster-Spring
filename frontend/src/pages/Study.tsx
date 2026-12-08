@@ -823,7 +823,7 @@ export default function Study() {
             {!browsedOnly && (
               <p className="muted" style={{ fontSize: 13.5 }}>
                 {t('누적 학습 상태는 3회 연속 정답이면 ‘알아요’, 한 번이라도 틀리면 ‘몰라요’가 돼요.')}
-                {deckId && <> <Link to={backTo} style={{ color: 'var(--a)' }}>{t('덱에서 학습 상태 확인 →')}</Link></>}
+                {deckId && <> <Link to={backTo} className="link">{t('덱에서 학습 상태 확인 →')}</Link></>}
               </p>
             )}
             <div className="answer-buttons" style={{ marginTop: 26 }}>

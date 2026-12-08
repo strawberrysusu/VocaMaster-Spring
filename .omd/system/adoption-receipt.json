@@ -1,36 +1,36 @@
 {
   "authority": "system-graph",
   "inputs": {
-    "coverage_sha256": "8dba61ad436c8d25f2090097d01a921b1ce3fded709584d23e656a8a54e56a46",
-    "graph_sha256": "3f9d94ade72ff55da8e6a61b4beb33d3750efa93c2f48e892061ad1431898396",
-    "provenance_sha256": "7732c706f29731303a2131db812d473c7bf92d444fe69f8ae1875954183e047f"
+    "coverage_sha256": "43e06a1b3ae72f82b27c253e9d15ea142ca710bf73b44f82c2f4d125dd386611",
+    "graph_sha256": "4a4d165c83ff6e3da45b6675fdd7bb4d37d2ac7c3224ec05c443e6474fb06bd5",
+    "provenance_sha256": "1e2311b1df20e93adee9e6c716427a87f00bb77c391d5cc81e3710675f0324c9"
   },
   "kind": "design-md-core-adoption-receipt",
   "outputs": {
     "coverage": {
       "path": ".omd/system/coverage.json",
-      "sha256": "33153171eeec1dc93a4e399c6fd9270c13d243d2239ba290d9a2c302e628b5a3"
+      "sha256": "970c28e73170ea20ca508899fd26aa50e99a3b83dc585de388b89cc561a2403e"
     },
     "design_md": {
       "path": "DESIGN.md",
-      "sha256": "e22a309ea40f8c1baed79e24582aaa128f1a2207e9151a1f9d2a9e2a51593064"
+      "sha256": "ed8fd06473ac1eafaf4d8895c402478af68c8b65b827cd167a85dfec57ffb477"
     },
     "graph": {
       "path": ".omd/system/graph.json",
-      "sha256": "d03a32ac851d59a6fdf9dacc80ea937466985a15e6a307947587ee136d706f67"
+      "sha256": "1f44f7442cbe1e3ec1d4c99a4bbc782c3cbfdbe285518ac794b104c6c5465fa7"
     },
     "manifest": {
       "path": ".omd/system/manifest.json",
-      "sha256": "d035450002d817a576baa042ea92370f1eca2b7dcaa0feece470ec38595ba8a1"
+      "sha256": "bcaf0a5a6fb00b993f1a388c5d6abcfb8134c6ec05fcd591520c66f4430d7a5a"
     },
     "provenance": {
       "path": ".omd/system/provenance.json",
-      "sha256": "48bbdbe82c5373eeb33bc0509f1548e8ff1d1c2747dd97a3cd4db0d340a043fc"
+      "sha256": "3e7090f8444bb1e942ca472e1ed3916a2bda86db763e96aa0655f3820673a981"
     }
   },
   "review": {
     "authority_transition_approved": true,
-    "receipt_sha256": "baecff2b4fd606b8f4eac04818e1d5f85c894c03036745c6dad6edb21f175e9c",
+    "receipt_sha256": "a4ebc18d56bab85c681411e4d65de0df533c6d6eaec092a5f2e2f31a1cddafd1",
     "reviewer": {
       "identifier": "strawberrysusu",
       "role": "project-owner"

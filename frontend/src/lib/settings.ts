@@ -1,20 +1,8 @@
 // 사용자 설정 — 브라우저 저장(localStorage). 서버 저장은 "기기 간 동기화"가 필요해질 때 (백로그).
-// 목업의 스위치(accent·deckColumns·quizAutoAdvance·showReading)를 실물로 만든 것 (2026-08-23).
-import { t } from '../i18n'
-
-export type AccentKey = 'ink' | 'teal' | 'navy' | 'purple'
-
-// 기본은 DESIGN.md의 잉크(ADR-068). 예전 기본 '인디고'를 저장해 둔 사람도 아래 ?? ACCENTS.ink로 잉크가 된다.
-// 나머지 셋을 남길지는 DESIGN.md에 결정 전(unresolved)으로 적혀 있다
-export const ACCENTS: Record<AccentKey, { label: string; a: string; soft: string }> = {
-  ink: { label: t('잉크'), a: 'var(--color-ink)', soft: 'var(--color-surface-tint)' },
-  teal: { label: t('틸'), a: '#2f8f83', soft: '#e6f3f1' },
-  navy: { label: t('네이비'), a: '#2b4a8a', soft: '#e8edf6' },
-  purple: { label: t('퍼플'), a: '#6b46a8', soft: '#efe9f7' },
-}
+// 목업의 스위치(deckColumns·quizAutoAdvance·showReading)를 실물로 만든 것 (2026-08-23).
+// 테마색 고르기(accent)는 뺐다 — 색은 DESIGN.md '잉크와 민트' 하나 (ADR-068, 12/8 사용자 결정)
 
 export interface Settings {
-  accent: AccentKey
   deckColumns: 2 | 3 | 4
   quizAutoAdvance: boolean
   quizChoices: 4 | 5 | 6         // 퀴즈 선택지 수 (한국 시험 스타일 5지, 최대 6지)
@@ -24,7 +12,7 @@ export interface Settings {
 
 const KEY = 'vm.settings'
 
-const DEFAULTS: Settings = { accent: 'ink', deckColumns: 3, quizAutoAdvance: false, quizChoices: 4, voices: {}, autoSpeak: true }
+const DEFAULTS: Settings = { deckColumns: 3, quizAutoAdvance: false, quizChoices: 4, voices: {}, autoSpeak: true }
 
 export function loadSettings(): Settings {
   try {
@@ -40,12 +28,9 @@ export function saveSettings(next: Settings): void {
   applySettings(next)
 }
 
-// CSS 변수로 적용 — 디자인 토큰이 --a 하나로 모여 있어 색 교체가 변수 2개로 끝난다
+// CSS 변수로 적용 — 덱 열 수. 예전 브라우저에 남은 accent 값은 읽기만 하고 쓰지 않는다(ADR-068)
 export function applySettings(s: Settings = loadSettings()): void {
   const root = document.documentElement
-  const accent = ACCENTS[s.accent] ?? ACCENTS.ink
-  root.style.setProperty('--a', accent.a)
-  root.style.setProperty('--a-soft', accent.soft)
   root.style.setProperty('--deck-cols', String(s.deckColumns))
 }
 

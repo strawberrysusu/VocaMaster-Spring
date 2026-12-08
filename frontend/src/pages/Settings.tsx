@@ -6,7 +6,7 @@ import TopNav from '../components/TopNav'
 import { gap, getLang, t } from '../i18n'
 import { jwtEmail } from '../lib/jwt'
 import { isPlainEnter } from '../lib/keys'
-import { ACCENTS, loadSettings, saveSettings, type AccentKey, type Settings as SettingsT } from '../lib/settings'
+import { loadSettings, saveSettings, type Settings as SettingsT } from '../lib/settings'
 import { isTtsSupported, speak, voicesFor } from '../lib/tts'
 
 // 들어보기 견본 — 그 언어 음성으로 읽을 말이라 화면 언어와 상관없이 그대로 둔다 (번역하지 않음)
@@ -17,7 +17,7 @@ function emailFromToken(): string {
   return jwtEmail(getToken())   // UTF-8로 읽는다 — 한글 이메일이면 탈퇴 확인이 늘 실패하던 것 (11/14 검토)
 }
 
-// 설정 — 전부 이 브라우저에만 저장. 목업의 스위치 4개(accent·deckColumns·quizAutoAdvance·음성)를 실물로.
+// 설정 — 전부 이 브라우저에만 저장. 목업의 스위치(deckColumns·quizAutoAdvance·음성)를 실물로. 테마색 고르기는 뺐다(ADR-068).
 export default function Settings() {
   const navigate = useNavigate()
   const [s, setS] = useState<SettingsT>(loadSettings)
@@ -201,24 +201,6 @@ export default function Settings() {
         <section className="stat-card settings-section">
           <h2>{t('언어')}</h2>
           <p className="muted" style={{ margin: 0 }}>{t('언어는 화면 오른쪽 위에서 바꿔요')}</p>
-        </section>
-
-        <section className="stat-card settings-section">
-          <h2>{t('테마 색')}</h2>
-          <div className="swatches">
-            {(Object.keys(ACCENTS) as AccentKey[]).map((k) => (
-              <button
-                key={k}
-                className={`swatch ${s.accent === k ? 'on' : ''}`}
-                style={{ background: ACCENTS[k].a }}
-                onClick={() => update({ accent: k })}
-                aria-label={ACCENTS[k].label}
-                aria-pressed={s.accent === k}
-                title={ACCENTS[k].label}
-              />
-            ))}
-            <span className="muted" style={{ fontSize: 13 }}>{ACCENTS[s.accent].label}</span>
-          </div>
         </section>
 
         <section className="stat-card settings-section">

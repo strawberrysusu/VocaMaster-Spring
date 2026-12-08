@@ -120,7 +120,9 @@ Required.
 
 - 움직임(motion)은 상태 전환 120ms 색 바뀜과 학습 카드 밀기 180ms만 쓴다. 화면 진입 애니메이션, 떠오르기, 커지기는 쓰지 않는다.
 
-- prefers-reduced-motion을 켠 사용자에게는 카드 밀기 이동과 진행 막대 전환(transition)도 끈다.
+- prefers-reduced-motion을 켠 사용자에게는 카드 밀기 이동과 색 전환(transition)까지 끈다.
+
+- 강조색은 잉크(color.ink) 하나로 고정한다. 사용자가 고르는 테마색은 두지 않는다 (2026-12-08 사용자 결정).
 <!-- design-md:claim-end -->
 
 <!-- design-md:section typography-assets -->
@@ -518,7 +520,3 @@ Record, review, and validate changes before adoption.
 - 기준표를 바꿀 때는 그래프와 DESIGN.md를 함께 바꾸고 다시 검토를 받는다.
 
 - 색을 바꾸면 대비 짝(contrast pairs)과 frontend/scripts/test-contrast.mjs를 같이 고친다.
-
-### Decision provenance
-
-- foundations.tokens.color.theme.alternates — unresolved; evidence: frontend/src/lib/settings.ts의 ACCENTS(인디고·틸·네이비·퍼플): 새 색 체계에서 테마 고르기를 남길지 아직 결정 전

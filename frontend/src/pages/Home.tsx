@@ -261,7 +261,7 @@ export default function Home() {
               </div>
               <div className="streak-dots">
                 {Array.from({ length: 14 }, (_, i) => (
-                  <div key={i} style={{ background: i < Math.min(summary.streak, 14) ? 'var(--a)' : '#EFEFF3' }} />
+                  <div key={i} style={{ background: i < Math.min(summary.streak, 14) ? 'var(--a)' : 'var(--color-border-subtle)' }} />
                 ))}
               </div>
             </div>
