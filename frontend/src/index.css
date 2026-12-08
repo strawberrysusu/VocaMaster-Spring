@@ -1533,11 +1533,11 @@ button:disabled {
   opacity: 1;
 }
 
-/* 단어 글자를 눌러 발음 듣기 (ADR-070) — 누르는 범위는 글자와 아이콘뿐(둘레 여백 없음). 마우스를 올리면 점선 밑줄만, 움직이지 않는다 */
+/* 인라인 label은 줄바꿈한 마지막 줄의 빈 곳까지 클릭 영역을 넓히지 않는다. */
 .speak-word {
-  max-width: 100%;
-  font: inherit;
-  text-align: start;
+  cursor: pointer;
+  -webkit-user-select: text;
+  user-select: text;
   overflow-wrap: anywhere;
 }
 .speak-word:hover { text-decoration: underline dotted; text-underline-offset: 4px; }
@@ -1545,11 +1545,13 @@ button:disabled {
   display: inline-block;
   margin-left: 6px;
   vertical-align: middle;
+  line-height: 0;
   opacity: 0.55;
   transition: opacity var(--motion-duration-state) ease;
 }
-.speak-word:hover .speak-word-icon,
-.speak-word:focus-visible .speak-word-icon { opacity: 1; }
+.speak-word:hover + .speak-word-icon,
+.speak-word-icon:hover,
+.speak-word-icon:focus-visible { opacity: 1; }
 
 .speak-btn-label {
   font-size: 15px;

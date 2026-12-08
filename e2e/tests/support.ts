@@ -66,6 +66,13 @@ export async function makeEmptyDeck(request: APIRequestContext, label: string): 
   return body.id
 }
 
+export async function shareDeckByLink(request: APIRequestContext, deckId: number): Promise<void> {
+  const deck = await ok<{ visibility: string }>(await request.patch(`/decks/${deckId}/visibility`, {
+    headers: auth(), data: { visibility: 'UNLISTED' },
+  }))
+  expect(deck.visibility).toBe('UNLISTED')
+}
+
 export async function addCard(
   request: APIRequestContext,
   deckId: number,

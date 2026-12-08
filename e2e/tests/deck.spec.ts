@@ -1,5 +1,6 @@
 import fs from 'node:fs'
-import { test, expect, makeDeck, makeEmptyDeck, addCard, listCards, toggleStar, isStarred, setStars } from './support'
+import type { Locator, Page } from '@playwright/test'
+import { test, expect, makeDeck, makeEmptyDeck, addCard, listCards, toggleStar, isStarred, setStars, shareDeckByLink } from './support'
 
 // 덱 화면·학습 카드의 설명 줄(ADR-054)과 Word 시험지(ADR-052)
 
@@ -359,9 +360,8 @@ test.describe('회귀 — 덱 화면 별표와 응답 순서 (Codex 9차 검산 
   })
 })
 
-// ADR-069·070 (12/8): 덱 화면에서 단어 글자를 누르면 발음이 나오고, 괄호 속 한글 발음 메모는 읽지 않는다(영어 목소리).
-// 브라우저 음성은 가짜로 바꿔 무엇을 어떤 언어로 읽으려 했는지만 모은다
-test('덱 화면: 단어 글자를 누르면 괄호 속 메모를 뺀 단어를 영어로 읽는다', async ({ page, request }) => {
+// 발음 요청만 기록한다. 클릭, 드래그, 글자 선택, 복사·붙여넣기는 브라우저 기본 동작을 사용한다.
+async function trackSpeech(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>
     const spoken: { text: string; lang: string }[] = []
@@ -383,14 +383,113 @@ test('덱 화면: 단어 글자를 누르면 괄호 속 메모를 뺀 단어를 
     }
     Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true })
   })
+  return () => page.evaluate(() => (window as unknown as { __spoken: { text: string; lang: string }[] }).__spoken)
+}
+
+// 넓은 열이나 버튼의 중앙 대신 실제 문자열의 시작과 끝을 잰다.
+async function textBounds(cell: Locator, text: string) {
+  await cell.scrollIntoViewIfNeeded()
+  await cell.page().evaluate(() => document.fonts.ready)
+  return cell.evaluate((cell, text) => {
+    const nodes = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+    while (nodes.nextNode()) {
+      const node = nodes.currentNode
+      const start = node.textContent?.indexOf(text) ?? -1
+      if (start === -1) continue
+      const range = document.createRange()
+      range.setStart(node, start)
+      range.setEnd(node, start + text.length)
+      const { left, right, top, height } = range.getBoundingClientRect()
+      return { left: left + 1, right: right - 1, y: top + height / 2 }
+    }
+    throw new Error(`글자를 찾지 못했어요: ${text}`)
+  }, text)
+}
+
+// ADR-069·070: 괄호 속 한글 메모를 빼고 영어 목소리로 읽는다.
+test('덱 화면: 단어 글자를 누르면 괄호 속 메모를 뺀 단어를 영어로 읽는다', async ({ page, request }) => {
+  const spoken = await trackSpeech(page)
   const deckId = await makeEmptyDeck(request, '발음')
   await addCard(request, deckId, { front: 'record (n. 레커드 / v. 리코드)', back: 'n. 기록 v. 기록하다' })
   await page.goto(`/app/decks/${deckId}`)
 
-  const word = page.getByRole('button', { name: 'record (n. 레커드 / v. 리코드) 발음 듣기' })
-  await word.getByText('record', { exact: false }).click()
-  const spoken = () => page.evaluate(() => (window as unknown as { __spoken: unknown[] }).__spoken)
+  const word = await textBounds(page.locator('.word-front'), 'record')
+  await page.mouse.click((word.left + word.right) / 2, word.y)
   await expect.poll(spoken).toEqual([{ text: 'record', lang: 'en-US' }])
-  // 줄마다 발음 버튼은 단어 하나뿐 (예전의 따로 떨어진 🔊 버튼은 단어 버튼 안으로 들어갔다)
-  await expect(page.locator('.word-row .speak-btn')).toHaveCount(0)
+})
+
+test('별표 덱: 단어를 드래그해 복사하고, 빈 곳·뜻·별표를 눌러도 읽지 않는다', async ({ page, request }) => {
+  const spoken = await trackSpeech(page)
+  const deckId = await makeDeck(request, '발음과선택', ['exceed|넘다'])
+  const [card] = await listCards(request, deckId)
+  await toggleStar(request, card.id)
+  await page.goto(`/app/decks/${deckId}?view=starred`)
+
+  const row = page.locator('.word-row')
+  const cell = row.locator('.word-front')
+  const part = await textBounds(cell, 'xcee')
+  await page.mouse.move(part.left, part.y)
+  await page.mouse.down()
+  await page.mouse.move(part.right, part.y, { steps: 10 })
+  await page.mouse.up()
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('xcee')
+  await page.keyboard.press('ControlOrMeta+c')
+  expect(await spoken()).toEqual([])
+
+  // 일부 브라우저는 선택한 글자를 다시 누르면 click이 끝나고 나서 선택을 해제한다.
+  await page.mouse.click((part.left + part.right) / 2, part.y)
+  const once = [{ text: 'exceed', lang: 'en-US' }]
+  await expect.poll(spoken).toEqual(once)
+
+  const input = page.locator('.create-row').getByRole('textbox', { name: '단어', exact: true })
+  await input.click()
+  await page.keyboard.press('ControlOrMeta+v')
+  await expect(input).toHaveValue('xcee')
+
+  await cell.scrollIntoViewIfNeeded()
+  const bounds = (await cell.boundingBox())!
+  await page.mouse.click(bounds.x + bounds.width - 2, bounds.y + bounds.height / 2)
+  await row.locator('.word-back').click()
+  await row.locator('.star-btn').click()
+  await expect(row.locator('.star-btn')).toHaveAttribute('aria-pressed', 'false')
+  expect(await spoken()).toEqual(once)
+})
+
+test('공개 덱: 후리가나와 스피커를 누르거나 키보드로 발음 버튼을 실행하면 읽기를 한 번씩 재생한다', async ({ page, request }) => {
+  const spoken = await trackSpeech(page)
+  const deckId = await makeDeck(request, '공개덱발음', ['会議|かいぎ|회의'])
+  await shareDeckByLink(request, deckId)
+  await page.goto(`/app/explore/${deckId}`)
+
+  const cell = page.locator('.word-front')
+  const reading = { text: 'かいぎ', lang: 'ja-JP' }
+  await cell.locator('rt').click()
+  expect(await spoken()).toEqual([reading])
+  await cell.locator('svg').click()
+  expect(await spoken()).toEqual([reading, reading])
+  const button = cell.getByRole('button', { name: '会議 발음 듣기' })
+  await button.press('Enter')
+  expect(await spoken()).toEqual(Array(3).fill(reading))
+  await button.press('Space')
+  expect(await spoken()).toEqual(Array(4).fill(reading))
+})
+
+test('좁은 덱 화면: 줄바꿈된 표현의 마지막 줄 빈 곳을 누르면 발음이 나오지 않는다', async ({ page, request }) => {
+  const spoken = await trackSpeech(page)
+  const phrase = 'exceed expectations at work'
+  const deckId = await makeDeck(request, '여러줄발음', [`${phrase}|직장에서 기대를 넘다`])
+  await page.setViewportSize({ width: 448, height: 844 })
+  await page.goto(`/app/decks/${deckId}`)
+  const cell = page.locator('.word-front')
+  const start = await textBounds(cell, 'exceed')
+  const end = await textBounds(cell, 'work')
+  expect(end.y).toBeGreaterThan(start.y)
+  const icon = (await cell.locator('svg').boundingBox())!
+  const bounds = (await cell.boundingBox())!
+  const blankX = Math.max(end.right, icon.x + icon.width) + 8
+  expect(blankX).toBeLessThan(bounds.x + bounds.width)
+  await page.mouse.click(blankX, end.y)
+  expect(await spoken()).toEqual([])
+  await page.mouse.click((end.left + end.right) / 2, end.y)
+  expect(await spoken()).toEqual([{ text: phrase, lang: 'en-US' }])
 })
