@@ -358,3 +358,39 @@ test.describe('회귀 — 덱 화면 별표와 응답 순서 (Codex 9차 검산 
     expect(await isStarred(request, deckId, 'apple')).toBe(true)
   })
 })
+
+// ADR-069·070 (12/8): 덱 화면에서 단어 글자를 누르면 발음이 나오고, 괄호 속 한글 발음 메모는 읽지 않는다(영어 목소리).
+// 브라우저 음성은 가짜로 바꿔 무엇을 어떤 언어로 읽으려 했는지만 모은다
+test('덱 화면: 단어 글자를 누르면 괄호 속 메모를 뺀 단어를 영어로 읽는다', async ({ page, request }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>
+    const spoken: { text: string; lang: string }[] = []
+    w.__spoken = spoken
+    if (typeof w.SpeechSynthesisUtterance === 'undefined') {
+      w.SpeechSynthesisUtterance = class {
+        text: string
+        lang = ''
+        constructor(text: string) {
+          this.text = text
+        }
+      }
+    }
+    const fake = {
+      speak: (u: { text: string; lang: string }) => spoken.push({ text: u.text, lang: u.lang }),
+      cancel: () => {},
+      getVoices: () => [],
+      onvoiceschanged: null,
+    }
+    Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true })
+  })
+  const deckId = await makeEmptyDeck(request, '발음')
+  await addCard(request, deckId, { front: 'record (n. 레커드 / v. 리코드)', back: 'n. 기록 v. 기록하다' })
+  await page.goto(`/app/decks/${deckId}`)
+
+  const word = page.getByRole('button', { name: 'record (n. 레커드 / v. 리코드) 발음 듣기' })
+  await word.getByText('record', { exact: false }).click()
+  const spoken = () => page.evaluate(() => (window as unknown as { __spoken: unknown[] }).__spoken)
+  await expect.poll(spoken).toEqual([{ text: 'record', lang: 'en-US' }])
+  // 줄마다 발음 버튼은 단어 하나뿐 (예전의 따로 떨어진 🔊 버튼은 단어 버튼 안으로 들어갔다)
+  await expect(page.locator('.word-row .speak-btn')).toHaveCount(0)
+})

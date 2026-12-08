@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { fetchAllCards, toggleCardStar, type CardDto, type LearningStatus } from '../api/cards'
 import TopNav from '../components/TopNav'
-import SpeakButton from '../components/SpeakButton'
+import { SpeakWord } from '../components/SpeakButton'
 import Ruby from '../components/Ruby'
 import TestSheetDialog from '../components/TestSheetDialog'
 import { ICON } from '../components/icons'
@@ -502,7 +502,7 @@ function DeckDetailScreen() {
                     ) : (
                       <div key={c.id} className={`word-row owned-card-row${starredView && !c.starred ? ' star-cleared' : ''}`}>   {/* owned-card-row: 모바일 2줄 배치는 덱 상세 일반 행에만 (전역 .word-row 무변경) */}
                         <span className="word-idx">{number}</span>
-                        <span className="word-front"><Ruby front={c.front} reading={c.reading} /> <SpeakButton text={c.reading || c.front} /></span>
+                        <span className="word-front"><SpeakWord text={c.reading || c.front} word={c.front}><Ruby front={c.front} reading={c.reading} /></SpeakWord></span>
                         <span className="word-back">
                           {c.back}
                           {c.memo && <span className="word-memo">{c.memo}</span>}

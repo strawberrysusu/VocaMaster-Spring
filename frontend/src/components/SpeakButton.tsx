@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { isTtsSupported, speak } from '../lib/tts'
 import { t } from '../i18n'
 import { ICON } from './icons'
@@ -35,6 +35,23 @@ export default function SpeakButton({
     >
       {ICON.speaker}
       {label && <span className="speak-btn-label">{label}</span>}
+    </button>
+  )
+}
+
+// 단어 글자를 눌러 발음 듣기 (ADR-070, 12/8 사용자 요청) — 덱 화면 단어 목록용.
+// 누르는 범위는 단어 글자와 바로 옆 🔊 아이콘뿐이다(둘레 여백 없음 — 옆 칸을 잘못 누르지 않게).
+// 음성을 못 쓰는 브라우저에서는 단어 글자만 그대로 보인다
+export function SpeakWord({ text, word, children }: { text: string; word: string; children: ReactNode }) {
+  if (!isTtsSupported()) return <>{children}</>
+  function onClick(e: MouseEvent<HTMLButtonElement>) {
+    e.stopPropagation()
+    speak(text)
+  }
+  return (
+    <button type="button" className="speak-word" aria-label={t('{word} 발음 듣기', { word })} title={t('발음 듣기')} onClick={onClick}>
+      {children}
+      <span className="speak-word-icon" aria-hidden="true">{ICON.speaker}</span>
     </button>
   )
 }
