@@ -2090,26 +2090,6 @@ button:disabled {
   color: var(--muted);
 }
 
-.swatches {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.swatch {
-  width: 34px;
-  height: 34px;
-  border-radius: 99px;
-  border: 3px solid transparent;
-  box-shadow: 0 0 0 1px var(--border);
-  transition: box-shadow var(--motion-duration-state) ease;
-}
-
-.swatch.on {
-  border-color: #fff;
-  box-shadow: 0 0 0 2px var(--ink-2);
-}
-
 .voice-select {
   flex: 1;
   /* 파이어폭스의 선택 상자는 가장 긴 항목보다 좁아지지 않는다 — 음성 이름이 길면(Microsoft … - English (United States))

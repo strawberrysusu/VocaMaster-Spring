@@ -196,13 +196,15 @@
     },
     {
       "evidence": [
-        "frontend/src/lib/settings.ts"
+        "docs/decisions.md",
+        "frontend/src/lib/settings.ts",
+        "frontend/src/index.css"
       ],
-      "path": "foundations.tokens.color.theme.alternates",
-      "source_class": "unresolved"
+      "path": "foundations.rules",
+      "source_class": "agent-proposed-greenfield-decision"
     }
   ],
-  "design_md_sha256": "e22a309ea40f8c1baed79e24582aaa128f1a2207e9151a1f9d2a9e2a51593064",
-  "graph_sha256": "d03a32ac851d59a6fdf9dacc80ea937466985a15e6a307947587ee136d706f67",
+  "design_md_sha256": "ed8fd06473ac1eafaf4d8895c402478af68c8b65b827cd167a85dfec57ffb477",
+  "graph_sha256": "1f44f7442cbe1e3ec1d4c99a4bbc782c3cbfdbe285518ac794b104c6c5465fa7",
   "schema_version": "2.0.0"
 }

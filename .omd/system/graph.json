@@ -745,7 +745,8 @@
       "카드·패널·목록은 흰 바탕에 1px 경계선, 그림자는 쓰지 않는다. 마우스를 올리면 경계선만 color.border.strong으로 진해진다.",
       "모서리는 버튼·입력칸 6px, 카드·창 8px. 완전한 원은 아바타·점·진행 막대처럼 원래 둥근 것에만 쓴다.",
       "움직임(motion)은 상태 전환 120ms 색 바뀜과 학습 카드 밀기 180ms만 쓴다. 화면 진입 애니메이션, 떠오르기, 커지기는 쓰지 않는다.",
-      "prefers-reduced-motion을 켠 사용자에게는 카드 밀기 이동과 진행 막대 전환(transition)도 끈다."
+      "prefers-reduced-motion을 켠 사용자에게는 카드 밀기 이동과 색 전환(transition)까지 끈다.",
+      "강조색은 잉크(color.ink) 하나로 고정한다. 사용자가 고르는 테마색은 두지 않는다 (2026-12-08 사용자 결정)."
     ],
     "tokens": {
       "color.action.go": {
@@ -880,15 +881,6 @@
       "기준표를 바꿀 때는 그래프와 DESIGN.md를 함께 바꾸고 다시 검토를 받는다.",
       "색을 바꾸면 대비 짝(contrast pairs)과 frontend/scripts/test-contrast.mjs를 같이 고친다."
     ],
-    "decisions": [
-      {
-        "evidence": [
-          "frontend/src/lib/settings.ts의 ACCENTS(인디고·틸·네이비·퍼플): 새 색 체계에서 테마 고르기를 남길지 아직 결정 전"
-        ],
-        "path": "foundations.tokens.color.theme.alternates",
-        "source_class": "unresolved"
-      }
-    ],
     "priority": [
       "사용자가 그 작업에서 직접 한 말",
       "저장소에 이미 있는 사실 (코드, 테스트, ADR)",
@@ -925,7 +917,7 @@
   "projection": {
     "locale": "en",
     "path": "DESIGN.md",
-    "sha256": "e22a309ea40f8c1baed79e24582aaa128f1a2207e9151a1f9d2a9e2a51593064"
+    "sha256": "ed8fd06473ac1eafaf4d8895c402478af68c8b65b827cd167a85dfec57ffb477"
   },
   "schema_version": "2.0.0",
   "typography_assets": {
