@@ -3,7 +3,7 @@
 // 비용 0·약관 문제 0. 단 기기마다 목소리가 다르고 동일 음성은 보장 안 됨. 공개 서비스로 커지면 speak() 한 곳만 공식 API로 교체.
 
 import { voicePreference } from './settings'
-import { detectLang } from './detectLang'
+import { detectLang, speechText } from './detectLang'
 
 const VOICE_PRIORITY = ['Google', 'Natural', 'Microsoft'] // 이름에 포함되면 우선 (앞일수록 우선) — 설정에서 고른 음성이 최우선
 
@@ -59,8 +59,11 @@ export function stopSpeaking(): void {
   if (isTtsSupported()) speechSynthesis.cancel()
 }
 
-export function speak(text: string, lang = detectLang(text)): void {
-  if (!isTtsSupported() || !text.trim()) return
+// 괄호 속 메모(한글 발음·발음 기호)는 읽지 않는다 — 언어도 뺀 글자로 고른다 (ADR-069)
+export function speak(rawText: string, langOverride?: string): void {
+  if (!isTtsSupported() || !rawText.trim()) return
+  const text = speechText(rawText)
+  const lang = langOverride ?? detectLang(text)
   speechSynthesis.cancel() // 연타 시 겹침 방지
   const u = new SpeechSynthesisUtterance(text)
   u.lang = lang
@@ -74,12 +77,13 @@ export function speak(text: string, lang = detectLang(text)): void {
 // speak()의 cancel 방식은 연속 재생을 끊으므로 onend 체인으로 잇는다 (⑬에서 예고한 방식).
 // 반환: 중단 함수 — 문제를 넘기거나 화면을 떠날 때 호출해 "늦은 재생"을 막는다
 export function speakTimes(
-  text: string,
+  rawText: string,
   opts: { times: number; gapMs: number; rate?: number },
   onAllDone?: () => void,
 ): () => void {
   const { times, gapMs, rate = 0.92 } = opts
-  if (!isTtsSupported() || !text.trim() || times < 1) return () => {}
+  if (!isTtsSupported() || !rawText.trim() || times < 1) return () => {}
+  const text = speechText(rawText) // speak()와 같이 괄호 속은 읽지 않는다 (ADR-069)
   let cancelled = false
   let timer: ReturnType<typeof setTimeout> | null = null
   const lang = detectLang(text)
