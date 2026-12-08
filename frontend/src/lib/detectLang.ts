@@ -11,3 +11,20 @@ export function detectLang(text: string): string {
   if (KO.test(text)) return 'ko-KR'
   return 'en-US'
 }
+
+// 소리 내어 읽을 글자 — 괄호 속 메모를 뺀다 (ADR-069, 12/8 사용자 요청).
+// 단어 칸에 `record (n. 레커드 / v. 리코드)`처럼 한글 발음을 적으면, 통째로 읽을 때 한글 때문에 한국어 목소리가 되고
+// `row (/raʊ/)`의 발음 기호까지 읽는다. 채점(answerMatch.ts stripParentheses)처럼 안쪽 괄호부터 지운다 — `퍼밋(뒤)` 같은 겹괄호.
+// 다 지워서 빈 글자가 되면(괄호뿐인 칸) 원래 글자를 읽는다
+const SPEECH_PAREN = /[(（][^()（）]*[)）]/g
+
+export function speechText(text: string): string {
+  let cur = text
+  let prev: string
+  do {
+    prev = cur
+    cur = cur.replace(SPEECH_PAREN, ' ')
+  } while (cur !== prev)
+  const spoken = cur.replace(/\s+/g, ' ').trim()
+  return spoken || text.trim()
+}

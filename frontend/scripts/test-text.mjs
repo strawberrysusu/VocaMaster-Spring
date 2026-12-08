@@ -4,7 +4,7 @@ import { loadTs } from './load-ts.mjs'
 
 const here = (p) => new URL(p, import.meta.url)
 const { jwtEmail } = await loadTs(here('../src/lib/jwt.ts'))
-const { detectLang } = await loadTs(here('../src/lib/detectLang.ts'))
+const { detectLang, speechText } = await loadTs(here('../src/lib/detectLang.ts'))
 
 let failed = 0
 let total = 0
@@ -34,6 +34,19 @@ check('확장 A 한자만 (㐂 U+3402)', detectLang('㐂'), 'ja-JP')
 check('호환 한자만 (﨑 U+FA11)', detectLang('﨑'), 'ja-JP')
 check('한글', detectLang('사과'), 'ko-KR')
 check('영어', detectLang('meticulous'), 'en-US')
+
+// 🔊가 읽는 글자 — 괄호 속 한글 발음·발음 기호는 빼고, 언어도 뺀 글자로 고른다 (ADR-069)
+check('한글 발음 메모', speechText('record (n. 레커드 / v. 리코드)'), 'record')
+check('한글 발음 메모 → 영어 목소리', detectLang(speechText('record (n. 레커드 / v. 리코드)')), 'en-US')
+check('겹괄호', speechText('permit (v. 퍼밋(뒤) / n. 퍼밋(앞))'), 'permit')
+check('한 장짜리 카드', speechText('desert (디저트(뒤))'), 'desert')
+check('발음 기호', speechText('row (/raʊ/)'), 'row')
+check('대문자 강세 표시', speechText('increase (IN-crease)'), 'increase')
+check('가운데 괄호', speechText('look (sth) up'), 'look up')
+check('전각 괄호', speechText('会議（かいぎ）'), '会議')
+check('괄호 없음', speechText('  meticulous '), 'meticulous')
+check('괄호뿐이면 원래 글자', speechText('(する)'), '(する)')
+check('닫는 괄호 없음은 그대로', speechText('row (/raʊ/'), 'row (/raʊ/')
 
 if (failed) {
   console.error(`${failed}/${total} 실패`)
