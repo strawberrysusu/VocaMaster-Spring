@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, getToken } from '../api/client'
 import { afterCopy, copyDeckApi, toggleLikeApi, type PageResp, type PublicCard, type PublicDeck } from '../api/publicDecks'
 import TopNav from '../components/TopNav'
-import SpeakButton from '../components/SpeakButton'
+import { SpeakWord } from '../components/SpeakButton'
 import Ruby from '../components/Ruby'
 import { t } from '../i18n'
 
@@ -117,7 +117,7 @@ function PublicDeckScreen() {
             {cards.map((c, i) => (
               <div key={c.id} className="word-row">
                 <span className="word-idx">{i + 1}</span>
-                <span className="word-front"><Ruby front={c.front} reading={c.reading} /> <SpeakButton text={c.reading || c.front} /></span>
+                <span className="word-front"><SpeakWord text={c.reading || c.front} word={c.front}><Ruby front={c.front} reading={c.reading} /></SpeakWord></span>
                 <span className="word-back">{c.back}</span>
               </div>
             ))}
