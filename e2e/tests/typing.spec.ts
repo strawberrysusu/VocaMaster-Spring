@@ -10,7 +10,7 @@ test('타이핑: 괄호 설명과 품사 표시를 빼고 쳐도 정답', async 
   const input = page.getByLabel('답 입력')
   await input.fill('사과')
   await input.press('Enter')
-  await expect(page.getByText('정답!')).toBeVisible()
+  await expect(page.getByText('정답', { exact: true })).toBeVisible()
 })
 
 // 11/14 검토: 정답 끝에 눈에 안 보이는 얇은 공백(U+2009)이 붙어 있으면 타이핑(서버 채점)만 오답이었다 —
@@ -25,5 +25,5 @@ test('타이핑: 정답 끝에 눈에 안 보이는 공백이 붙어 있어도 �
   const input = page.getByLabel('답 입력')
   await input.fill('회의')
   await input.press('Enter')
-  await expect(page.getByText('정답!')).toBeVisible()
+  await expect(page.getByText('정답', { exact: true })).toBeVisible()
 })

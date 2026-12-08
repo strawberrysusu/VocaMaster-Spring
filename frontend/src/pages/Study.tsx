@@ -9,6 +9,7 @@ import { loadSettings, saveSettings } from '../lib/settings'
 import { isTtsSupported, speak, stopSpeaking } from '../lib/tts'
 import TopNav from '../components/TopNav'
 import { t } from '../i18n'
+import { ICON } from '../components/icons'
 
 interface StudyCard {
   cardId: number
@@ -142,7 +143,7 @@ export default function Study() {
   const swipe = useRef<{ id: number; x: number; y: number; axis: 'h' | 'v' | null } | null>(null)
   // 밀었다 놓으면 브라우저가 click까지 쏜다 — 그 click이 카드를 뒤집지 않게 한 번 삼킨다
   const suppressClick = useRef(false)
-  // 카드가 화면 밖으로 날아가는 중 — 그 220ms 동안은 입력을 받지 않는다
+  // 카드가 화면 밖으로 날아가는 중 — 그 180ms 동안은 입력을 받지 않는다
   const flying = useRef(false)
   const [flyingCls, setFlyingCls] = useState(false)
   const flyTimer = useRef<number | null>(null)
@@ -267,7 +268,7 @@ export default function Study() {
   function pick(correct: boolean) {
     // 제출을 한 번 시도한 뒤에는 답을 고칠 수 없다. 동결본과 달라지면
     // 재시도가 '다른 답안'이 되어 서버가 409로 거절한다
-    // flying: 카드가 날아가는 0.22초 동안은 채점·이동을 전부 막는다. 안 막으면 버튼이 먼저 카드를 넘기고,
+    // flying: 카드가 날아가는 0.18초 동안은 채점·이동을 전부 막는다. 안 막으면 버튼이 먼저 카드를 넘기고,
     // 뒤늦게 도착한 스와이프 채점이 '옛 화면 기준'으로 한 번 더 넘겨 인덱스가 범위를 벗어난다(화면이 빔).
     // 몰라요를 눌렀다면 같은 카드에 알아요를 덮어쓰기도 했다 (9/17 Codex 재현, PR #10 회귀)
     if (!card || advancing.current || attempted || flying.current || browseOnly) return   // 카드 학습은 채점이 없다
@@ -423,7 +424,7 @@ export default function Study() {
   const SWIPE_DECIDE = 12   // 이만큼 움직여야 가로/세로를 판정한다 (그 전까지는 탭)
   const SWIPE_COMMIT = 90   // 이만큼 밀고 놓으면 답으로 확정, 덜 밀면 제자리로 돌아간다
 
-  /** 확정된 스와이프 — 밀던 방향으로 날려 보낸 뒤 답을 기록한다. 시간은 CSS .flying의 0.22s와 맞춘다 */
+  /** 확정된 스와이프 — 밀던 방향으로 날려 보낸 뒤 답을 기록한다. 시간은 CSS .flying의 --motion-duration-swipe(180ms, DESIGN.md)와 맞춘다 */
   function flyOut(dir: 1 | -1) {
     if (flying.current) return
     flying.current = true
@@ -446,7 +447,7 @@ export default function Study() {
         return
       }
       pick(dir > 0)
-    }, 220)
+    }, 180)
   }
 
   function onCardPointerDown(e: ReactPointerEvent<HTMLButtonElement>) {
@@ -601,9 +602,9 @@ export default function Study() {
 
         {queue !== null && total === 0 && !pendingRetry && !result && (
           <div className="stub">
-            <h2>{deckId ? (starredOnly ? t('★ 표시한 카드가 없어요') : t('이 덱에는 카드가 없어요')) : t('지금 복습할 카드가 없어요 🎉')}</h2>
+            <h2>{deckId ? (starredOnly ? t('★ 표시한 카드가 없어요') : t('이 덱에는 카드가 없어요')) : t('지금 복습할 카드가 없어요')}</h2>
             <p>
-              <Link to={backTo} className="link" style={{ color: 'var(--a)' }}>{t('← 돌아가기')}</Link>
+              <Link to={backTo} className="link">{t('← 돌아가기')}</Link>
             </p>
           </div>
         )}
@@ -687,7 +688,7 @@ export default function Study() {
                   aria-pressed={autoSpeak}
                   title={autoSpeak ? t('뒤집을 때 발음 자동 재생 — 누르면 끔') : t('소리 꺼짐 — 누르면 켬')}
                 >
-                  <span aria-hidden="true">{autoSpeak ? '🔊' : '🔇'}</span>
+                  {autoSpeak ? ICON.speaker : ICON.speakerOff}
                   <span>{autoSpeak ? t('소리 켬') : t('소리 끔')}</span>
                 </button>
               )}
@@ -799,7 +800,7 @@ export default function Study() {
         {/* ── 제출 완료 ── */}
         {result && (
           <div className="result-panel">
-            <h2>{browsedOnly ? t('카드 보기 완료') : t('복습 완료 🎉')}</h2>
+            <h2>{browsedOnly ? t('카드 보기 완료') : t('복습 완료')}</h2>
             <p className="result-line">
               {browseOnly
                 ? t('{n}장을 다 봤어요', { n: total })

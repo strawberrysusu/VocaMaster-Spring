@@ -11,7 +11,7 @@ async function studyOneCard(page: Page, request: APIRequestContext, label: strin
   await page.locator('.study-card').waitFor() // 카드가 뜨기 전의 키는 학습 화면이 무시한다
   await page.keyboard.press('KeyD') // 알아요 — 하나뿐인 카드라 바로 '제출할까요?'
   await page.getByRole('button', { name: '학습 완료' }).click()
-  await expect(page.getByRole('heading', { name: '복습 완료 🎉' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '복습 완료' })).toBeVisible()
 }
 
 /** 설정의 '랭킹에 닉네임 공개'를 켜거나 끄고, 서버 저장이 끝날 때까지 기다린다 */
@@ -51,7 +51,7 @@ test('듣기·온라인 시험지를 채점해도 랭킹 점수는 그대로다'
   await page.goto(`/app/listening/${deckId}`)
   await page.getByRole('button', { name: /시험 시작/ }).click()
   await page.getByRole('button', { name: '채점하기' }).click() // 아무것도 안 쓰고 채점 = 둘 다 틀림
-  await expect(page.getByText(/틀린 2개 ⭐ 완료/)).toBeVisible() // 별표 저장까지 끝난 뒤
+  await expect(page.getByText(/틀린 2개 ★ 완료/)).toBeVisible() // 별표 저장까지 끝난 뒤
 
   await page.goto(`/app/test/${deckId}?scope=all&count=all&shuffle=0`)
   await page.getByRole('button', { name: /채점하기/ }).click()

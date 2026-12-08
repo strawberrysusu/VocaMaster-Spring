@@ -326,9 +326,9 @@ function DeckDetailScreen() {
                 onChange={(e) => changeVisibility(e.target.value as Deck['visibility'])}
                 aria-label={t('공개 범위')}
               >
-                <option value="PRIVATE">{t('🔒 비공개 — 나만')}</option>
-                <option value="UNLISTED">{t('🔗 링크 공개 — 링크 아는 사람만')}</option>
-                <option value="PUBLIC">{t('🌐 전체 공개 — 탐색 노출·복사 가능')}</option>
+                <option value="PRIVATE">{t('비공개 — 나만')}</option>
+                <option value="UNLISTED">{t('링크 공개 — 링크 아는 사람만')}</option>
+                <option value="PUBLIC">{t('전체 공개 — 탐색 노출·복사 가능')}</option>
               </select>
             </p>
           </div>
@@ -361,7 +361,7 @@ function DeckDetailScreen() {
                     {deck !== null && starredCount > 0 ? (
                       <Link role="menuitem" className="menu-2line" to={`/study?deckId=${id}&starredOnly=1`}>
                         {ICON.star}
-                        <span>{t('별표만 복습 ({n}장)', { n: starredCount })}<small>{t('⭐ 표시한 카드만')}</small></span>
+                        <span>{t('별표만 복습 ({n}장)', { n: starredCount })}<small>{t('★ 표시한 카드만')}</small></span>
                       </Link>
                     ) : (
                       <span role="menuitem" aria-disabled="true" className="menu-disabled menu-2line" title={t('별표한 카드가 없어요')}>
@@ -515,7 +515,7 @@ function DeckDetailScreen() {
                             ★
                           </button>
                           <button className="del-btn" title={t('카드 삭제')} aria-label={t('{word} 삭제', { word: c.front })} onClick={() => removeCard(c.id, c.front)}>
-                            🗑
+                            {ICON.trash}
                           </button>
                         </div>
                       </div>

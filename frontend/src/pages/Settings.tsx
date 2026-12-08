@@ -222,7 +222,7 @@ export default function Settings() {
         </section>
 
         <section className="stat-card settings-section">
-          <h2>{t('🔊 발음 음성')}</h2>
+          <h2>{t('발음 음성')}</h2>
           <p className="muted" style={{ margin: '0 0 12px', fontSize: 13 }}>
             {t('이 기기·브라우저에 설치된 음성 중에서 골라요 (Chrome은 Google, Edge는 Microsoft Natural 음성이 좋아요). 비워두면 자동 선택.')}
           </p>
@@ -269,7 +269,7 @@ export default function Settings() {
               <input type="checkbox" checked={s.autoSpeak} onChange={(e) => update({ autoSpeak: e.target.checked })} />
               {t('카드를 뒤집으면 발음 자동 재생')}
             </label>
-            <span className="muted" style={{ fontSize: 12.5 }}>{t('복습 화면의 🔊 버튼으로도 켜고 끌 수 있어요 (같은 설정)')}</span>
+            <span className="muted" style={{ fontSize: 12.5 }}>{t('복습 화면의 소리 버튼으로도 켜고 끌 수 있어요 (같은 설정)')}</span>
           </div>
           <div className="setup-row" style={{ marginBottom: 12 }}>
             <span className="setup-label">{t('선택지 수')}</span>

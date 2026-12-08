@@ -103,7 +103,7 @@ export default function ImportCards() {
 
         {result ? (
           <div className="result-panel">
-            <h2>{t('가져오기 완료 🎉')}</h2>
+            <h2>{t('가져오기 완료')}</h2>
             <p className="result-line">
               <b>{t('{n}장 등록', { n: result.imported })}</b>
               {result.skipped > 0 && <> · {t('중복 {n}장 건너뜀', { n: result.skipped })}</>}

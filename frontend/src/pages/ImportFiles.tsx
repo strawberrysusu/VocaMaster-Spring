@@ -135,9 +135,9 @@ export default function ImportFiles() {
           <div className="setup-row">
             <span className="setup-label">{t('넣을 폴더')}</span>
             <select value={folderId} disabled={busy} onChange={(e) => setFolderId(e.target.value === '' ? '' : Number(e.target.value))} style={{ maxWidth: 220 }}>
-              <option value="">{t('📂 미분류')}</option>
+              <option value="">{t('미분류')}</option>
               {folders.map((f) => (
-                <option key={f.id} value={f.id}>📁 {f.name}</option>
+                <option key={f.id} value={f.id}>{f.name}</option>
               ))}
             </select>
           </div>
@@ -153,7 +153,7 @@ export default function ImportFiles() {
                 setResults([])
               }}
             />
-            {t('📁 파일 선택 (여러 개 가능)')}
+            {t('파일 선택 (여러 개 가능)')}
           </label>
 
           {files.length > 0 && (
@@ -163,7 +163,7 @@ export default function ImportFiles() {
           )}
 
           <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
-            {t('⚠️ 같은 파일을 두 번 넣으면 같은 이름의 덱이 하나 더 생깁니다 (합치기 아님)')}
+            {t('같은 파일을 두 번 넣으면 같은 이름의 덱이 하나 더 생깁니다 (합치기 아님)')}
           </p>
 
           <div className="answer-buttons">
@@ -177,7 +177,7 @@ export default function ImportFiles() {
           <div style={{ marginTop: 18 }}>
             {done && (
               <p className="result-line" style={{ fontSize: 15 }}>
-                <b>{t('완료 🎉 덱 {decks}개 · 카드 {cards}장 등록', { decks: results.filter((r) => r.deckId).length, cards: totalImported })}</b>
+                <b>{t('완료: 덱 {decks}개 · 카드 {cards}장 등록', { decks: results.filter((r) => r.deckId).length, cards: totalImported })}</b>
               </p>
             )}
             <div className="word-list">

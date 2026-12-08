@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import TopNav from '../components/TopNav'
 import { isPlainEnter } from '../lib/keys'
 import { t } from '../i18n'
+import { ICON } from '../components/icons'
 
 interface Deck {
   id: number
@@ -312,7 +313,7 @@ export default function Decks() {
           <button className="btn-primary" disabled={creating || !title.trim()} onClick={create}>
             {creating ? t('만드는 중...') : t('덱 만들기')}
           </button>
-          <Link to="/import-files" className="btn-ghost-link">{t('📁 파일로 만들기')}</Link>
+          <Link to="/import-files" className="btn-ghost-link">{t('파일로 만들기')}</Link>
           <button
             className={`btn-ghost-link select-toggle ${selectMode ? 'on' : ''}`}
             onClick={() => {
@@ -329,17 +330,17 @@ export default function Decks() {
             {t('전체 {n}', { n: decks.length })}
           </button>
           <button className={`folder-chip ${activeFolder === 'none' ? 'active' : ''}`} onClick={() => goFolder('none')}>
-            {t('📂 미분류 {n}', { n: unfiledCount })}
+            {t('미분류 {n}', { n: unfiledCount })}
           </button>
           {folders.map((f) => (
             <span key={f.id} className={`folder-chip ${activeFolder === f.id ? 'active' : ''}`}>
               <button className="folder-chip-name" onClick={() => goFolder(f.id)}>
-                📁 {f.name} {decks.filter((d) => d.folderId === f.id).length}
+                {ICON.folder} {f.name} {decks.filter((d) => d.folderId === f.id).length}
               </button>
               {activeFolder === f.id && (
                 <>
                   <button className="folder-chip-op" title={t('이름 변경')} aria-label={t('{name} 이름 변경', { name: f.name })} onClick={() => renameFolder(f)}>✎</button>
-                  <button className="folder-chip-op" title={t('폴더 삭제 (덱은 미분류로)')} aria-label={t('{name} 삭제', { name: f.name })} onClick={() => removeFolder(f)}>🗑</button>
+                  <button className="folder-chip-op" title={t('폴더 삭제 (덱은 미분류로)')} aria-label={t('{name} 삭제', { name: f.name })} onClick={() => removeFolder(f)}>{ICON.trash}</button>
                 </>
               )}
             </span>
@@ -356,9 +357,9 @@ export default function Decks() {
                 : t('전체 선택 ({n}개 — 현재 폴더)', { n: filtered.length })}
             </button>
             <span className="bulk-sep">→</span>
-            <button className="btn-ghost-link" disabled={busy || selected.size === 0} onClick={() => applyVisibility('PUBLIC')}>{t('🌐 전체 공개')}</button>
-            <button className="btn-ghost-link" disabled={busy || selected.size === 0} onClick={() => applyVisibility('UNLISTED')}>{t('🔗 링크 공개')}</button>
-            <button className="btn-ghost-link" disabled={busy || selected.size === 0} onClick={() => applyVisibility('PRIVATE')}>{t('🔒 비공개')}</button>
+            <button className="btn-ghost-link" disabled={busy || selected.size === 0} onClick={() => applyVisibility('PUBLIC')}>{t('전체 공개')}</button>
+            <button className="btn-ghost-link" disabled={busy || selected.size === 0} onClick={() => applyVisibility('UNLISTED')}>{t('링크 공개')}</button>
+            <button className="btn-ghost-link" disabled={busy || selected.size === 0} onClick={() => applyVisibility('PRIVATE')}>{t('비공개')}</button>
             <span className="bulk-sep">·</span>
             <select
               className="bulk-move"
@@ -370,13 +371,13 @@ export default function Decks() {
                 moveSelected(e.target.value === 'none' ? null : Number(e.target.value))
               }}
             >
-              <option value="">{t('📁 폴더로 이동…')}</option>
-              <option value="none">{t('📂 미분류로')}</option>
+              <option value="">{t('폴더로 이동…')}</option>
+              <option value="none">{t('미분류로')}</option>
               {folders.map((f) => (
-                <option key={f.id} value={f.id}>📁 {f.name}</option>
+                <option key={f.id} value={f.id}>{f.name}</option>
               ))}
             </select>
-            <button className="btn-ghost-link bulk-danger" disabled={busy || selected.size === 0} onClick={deleteSelected}>{t('🗑 삭제')}</button>
+            <button className="btn-ghost-link bulk-danger" disabled={busy || selected.size === 0} onClick={deleteSelected}>{t('삭제')}</button>
             {busy && <span className="muted">{t('적용 중…')}</span>}
           </div>
         )}
@@ -439,7 +440,7 @@ export default function Decks() {
         <div className="modal-overlay" onClick={(e) => e.detail < 2 && !busy && setPickerOpen(false)}>
           <div className="modal-panel" role="dialog" aria-modal="true" aria-label={t('폴더에 덱 담기')} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
-              <h2>{t('📁 {name}에 덱 담기', { name: activeFolderObj?.name ?? t('폴더') })}</h2>
+              <h2>{t('{name}에 덱 담기', { name: activeFolderObj?.name ?? t('폴더') })}</h2>
               <button className="modal-close" aria-label={t('닫기')} disabled={busy} onClick={() => setPickerOpen(false)}>✕</button>
             </div>
             {candidates.length === 0 ? (
@@ -467,7 +468,7 @@ export default function Decks() {
                       <input type="checkbox" checked={picked.has(d.id)} disabled={busy} onChange={() => togglePick(d.id)} />
                       <span className="pick-title">{d.title}</span>
                       <span className="pick-where">
-                        {d.folderId === null ? t('📂 미분류') : `📁 ${folders.find((f) => f.id === d.folderId)?.name ?? t('다른 폴더')}`} · {t('{n}장', { n: d.cardCount })}
+                        {d.folderId === null ? t('미분류') : (folders.find((f) => f.id === d.folderId)?.name ?? t('다른 폴더'))} · {t('{n}장', { n: d.cardCount })}
                       </span>
                     </label>
                   ))}

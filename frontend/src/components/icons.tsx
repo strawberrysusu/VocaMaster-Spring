@@ -32,4 +32,9 @@ export const ICON = {
   headphones: svg(18, <><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></>),
   sheet: svg(18, <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6" /><path d="M9 17h4" /></>),
   chevronDown: svg(16, <path d="m6 9 6 6 6-6" />),
+  // 이모지 대신 쓰는 아이콘 (ADR-068 — 🔊·🔇·🗑·🌐)
+  speaker: svg(16, <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11" /></>),
+  speakerOff: svg(16, <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="m16.5 9.5 5 5" /><path d="m21.5 9.5-5 5" /></>),
+  trash: svg(16, <><path d="M4.5 7h15" /><path d="M9.5 7V4.5h5V7" /><path d="M6.5 7l1 13h9l1-13" /><path d="M10 11v5.5M14 11v5.5" /></>),
+  globe: svg(16, <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path d="M12 3.5c2.5 2.6 3.5 5.5 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.5-3.5-8.5s1-5.9 3.5-8.5z" /></>),
 }
