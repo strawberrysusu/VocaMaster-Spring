@@ -385,6 +385,29 @@ class CardServiceTest extends AbstractIntegrationTest {
         assertEquals(wrongCount, response.getWrongCount());
     }
 
+    @Test
+    @DisplayName("기본 목록은 지정된 학습 순서를 페이지가 바뀌어도 유지한다")
+    void defaultOrderFollowsPositionsAcrossPages() {
+        positionedCard("둘째", 2);
+        positionedCard("첫째", 1);
+        positionedCard("셋째", 3);
+
+        var first = cardService.findAll(deck.getId(), user.getId(), 0, 2, null, null, null);
+        var next = cardService.findAll(deck.getId(), user.getId(), 1, 2, null, null, null);
+        assertEquals(List.of("첫째", "둘째"), first.map(CardResponse::getFront).getContent());
+        assertEquals(List.of("셋째"), next.map(CardResponse::getFront).getContent());
+    }
+
+    @Test
+    @DisplayName("순번 없는 일반 덱의 기본 목록은 계속 최신 카드부터 보인다")
+    void defaultOrderStillShowsNewestUnpositionedCardFirst() {
+        createCard("기존", "먼저 만든 카드");
+        createCard("최근", "나중에 만든 카드");
+
+        var result = cardService.findAll(deck.getId(), user.getId(), 0, 2, null, null, null);
+        assertEquals(List.of("최근", "기존"), result.map(CardResponse::getFront).getContent());
+    }
+
     private Card positionedCard(String front, int position) {
         return cardRepository.save(Card.builder().front(front).back(front).position(position).deck(deck).build());
     }

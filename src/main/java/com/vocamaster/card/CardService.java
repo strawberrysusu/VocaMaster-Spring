@@ -145,7 +145,9 @@ public class CardService {
     }
     private Sort resolveSort(String sort) {
         if (sort == null) {
-            return Sort.by(Sort.Direction.DESC, "createdAt");
+            // 공개 단어장에 지정된 학습 순서는 내 덱과 복사본에서도 유지한다.
+            // 순번 없는 일반 카드는 기존 최신순, 생성 시각까지 같으면 ID로 페이지 경계를 고정한다.
+            return Sort.by(Sort.Order.asc("position"), Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
         }
         return switch (sort) {
             case "position" -> Sort.by(Sort.Order.asc("position").nullsLast());
