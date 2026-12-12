@@ -151,6 +151,25 @@ for (const [width, title] of [
   })
 }
 
+test('낱말카드 메뉴를 연 채 버튼 줄의 배치가 달라져도 메뉴 전체가 보인다', async ({ page, request }) => {
+  const id = await makeEmptyDeck(request, 'Internationalization_vocabulary_2026_with_a_very_long_title')
+  await addCard(request, id, { front: '会議', reading: 'かいぎ', back: '회의' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(`/app/decks/${id}`)
+  await page.locator('.mode-buttons').getByRole('button', { name: '낱말카드' }).click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  // 글꼴이 늦게 적용되면 창 크기 변화 없이도 같은 버튼 줄이 다시 줄바꿈된다.
+  const narrow = await page.addStyleTag({ content: '.page-head .mode-buttons { max-width: 180px !important }' })
+  await expect(menu).toBeInViewport({ ratio: 1 })
+  await narrow.evaluate(el => el.remove())
+  for (const width of [1024, 820, 375, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(menu).toBeInViewport({ ratio: 1 })
+    expect(await overflowX(page)).toBe(0)
+  }
+})
+
 // 폰의 위쪽 바·아래 탭바는 position: fixed라 위 가로 넘침 검사(문서 너비)에 안 잡힌다 — 직접 잰다.
 // 11/14에 랭킹 탭이 생겨 6칸이 된 뒤 일본어·영어는 320~360px 폰에서 글자가 두 줄로 깨지고(ホー/ム),
 // 영어 320px는 '설정' 탭이 화면 밖으로 28px 나갔다 (11/15 점검에서 실측 → 탭을 같은 너비로 나눔)

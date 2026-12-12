@@ -72,21 +72,36 @@ function DeckDetailScreen() {
   const studyMenu = useDropdown()   // 낱말카드 → 전체 복습 / 별표만 복습 (11/14)
   // 메뉴는 버튼 왼쪽 끝에 맞춰 펴는데, 오른쪽에 자리가 모자라면 버튼 오른쪽 끝에 맞춰 왼쪽으로 편다.
   // 버튼 줄이 오른쪽 정렬이라 창이 좁거나 덱 제목·설명이 길면 메뉴 오른쪽이 화면 밖으로 나갔다 (11/15 점검).
-  // 그리기 전에(useLayoutEffect) 재서 정하므로 한쪽으로 떴다가 옮겨 가는 깜빡임이 없다
   const studyMenuRef = useRef<HTMLDivElement>(null)
-  const [studyMenuRight, setStudyMenuRight] = useState(false)
   const studyMenuOpen = studyMenu.open
   const studyMenuWrap = studyMenu.ref
   useLayoutEffect(() => {
     const wrap = studyMenuWrap.current
     const menu = studyMenuRef.current
     if (!studyMenuOpen || !wrap || !menu) return
-    const edge = 8   // 화면 끝에서 이만큼은 띄운다
-    const box = wrap.getBoundingClientRect()
-    const width = menu.offsetWidth
-    const overRight = box.left + width - (document.documentElement.clientWidth - edge)   // 왼쪽 맞춤일 때 오른쪽으로 나가는 양
-    const overLeft = edge - (box.right - width)                                          // 오른쪽 맞춤일 때 왼쪽으로 나가는 양
-    setStudyMenuRight(overRight > 0 && overLeft < overRight)
+    const alignMenu = () => {
+      const edge = 8
+      const box = wrap.getBoundingClientRect()
+      const width = menu.offsetWidth
+      const overRight = box.left + width - (document.documentElement.clientWidth - edge)
+      const overLeft = edge - (box.right - width)
+      menu.classList.toggle('menu-right', overRight > 0 && overLeft < overRight)
+    }
+    alignMenu()
+    // 글꼴이 뒤늦게 적용되면 창 크기가 그대로여도 버튼들이 다음 줄로 이동할 수 있다.
+    // 같은 줄의 다른 버튼 폭도 관찰해 화면에 그려지기 전에 방향을 바로잡는다.
+    const observer = new ResizeObserver(alignMenu)
+    observer.observe(menu)
+    const row = wrap.parentElement
+    if (row) {
+      observer.observe(row)
+      for (const button of Array.from(row.children)) observer.observe(button)
+    }
+    window.addEventListener('resize', alignMenu)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', alignMenu)
+    }
   }, [studyMenuOpen, studyMenuWrap])
 
   const load = useCallback(() => {
@@ -350,7 +365,7 @@ function DeckDetailScreen() {
                   {ICON.cards} {t('낱말카드')} {ICON.chevronDown}
                 </button>
                 {studyMenu.open && (
-                  <div className={`top-menu${studyMenuRight ? ' menu-right' : ''}`} role="menu" ref={studyMenuRef}>
+                  <div className="top-menu" role="menu" ref={studyMenuRef}>
                     {/* 카드 학습 = 채점 없이 넘겨 보기 (11/14 사용자: '순수하게 카드만 보고 싶을 때도 있다') */}
                     <Link role="menuitem" className="menu-2line" to={`/study?deckId=${id}&mode=browse`}>
                       {ICON.cards}
