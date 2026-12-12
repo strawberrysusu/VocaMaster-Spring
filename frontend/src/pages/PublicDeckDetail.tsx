@@ -4,6 +4,7 @@ import { api, getToken } from '../api/client'
 import { afterCopy, copyDeckApi, toggleLikeApi, type PageResp, type PublicCard, type PublicDeck } from '../api/publicDecks'
 import TopNav from '../components/TopNav'
 import { SpeakWord } from '../components/SpeakButton'
+import { MemorySheet, SheetSwitch } from '../components/MemorySheet'
 import Ruby from '../components/Ruby'
 import { t } from '../i18n'
 
@@ -23,6 +24,7 @@ function PublicDeckScreen() {
   const [total, setTotal] = useState(0)
   const [busy, setBusy] = useState(false)
   const [copiedId, setCopiedId] = useState<number | null>(null)
+  const [masking, setMasking] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -72,7 +74,7 @@ function PublicDeckScreen() {
   return (
     <>
       <TopNav />
-      <main className="shell">
+      <main className="shell deck-paper public-deck-paper">
         <p style={{ margin: '0 0 14px' }}>
           <Link to="/explore" className="hero-secondary">{t('← 탐색')}</Link>
         </p>
@@ -89,6 +91,7 @@ function PublicDeckScreen() {
               </p>
             </div>
             <div className="mode-buttons">
+              {!!cards?.length && <SheetSwitch active={masking} onToggle={() => setMasking(!masking)} />}
               <button
                 className={`like-btn ${deck.likedByMe ? 'on' : ''}`}
                 disabled={busy}
@@ -112,7 +115,7 @@ function PublicDeckScreen() {
 
         {cards === null && !error && <p className="muted">{t('불러오는 중...')}</p>}
 
-        {cards && (
+        {cards && (masking ? <MemorySheet cards={cards} /> : (
           <div className="word-list">
             {cards.map((c, i) => (
               <div key={c.id} className="word-row">
@@ -122,12 +125,12 @@ function PublicDeckScreen() {
               </div>
             ))}
             {cards.length === 0 && <p className="muted" style={{ padding: '24px 4px' }}>{t('이 덱에는 아직 카드가 없어요.')}</p>}
-            {total > cards.length && (
-              <p className="muted" style={{ padding: '14px 4px', fontSize: 13 }}>
-                {t('미리보기 {n}장 / 전체 {total}장 — 복사하면 전부 가져옵니다', { n: cards.length, total })}
-              </p>
-            )}
           </div>
+        ))}
+        {cards && total > cards.length && (
+          <p className="muted" style={{ padding: '14px 4px', fontSize: 13 }}>
+            {t('미리보기 {n}장 / 전체 {total}장 — 복사하면 전부 가져옵니다', { n: cards.length, total })}
+          </p>
         )}
       </main>
     </>

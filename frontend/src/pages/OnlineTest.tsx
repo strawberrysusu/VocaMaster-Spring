@@ -6,6 +6,7 @@ import TopNav from '../components/TopNav'
 import { buildSheet, type SheetRow, type SheetScope } from '../lib/testSheet'
 import { foldKana, isNearMiss, matchesAnswer, matchesReading } from '../lib/answerMatch'
 import { isPlainEnter } from '../lib/keys'
+import { playFeedback } from '../lib/feedback'
 import { t } from '../i18n'
 import Mark from '../components/Mark'
 
@@ -260,6 +261,7 @@ export default function OnlineTest() {
   }
 
   function grade() {
+    if (results || !rows.length) return
     const res: RowResult[] = rows.map((r, i) => ({
       readingOk: askReading(r) ? matchesReading(answers[i].reading, r.reading) : null,
       meaningOk: matchesAnswer(answers[i].meaning, r.meaning),
@@ -273,7 +275,8 @@ export default function OnlineTest() {
       /* 무시 */
     }
     void syncStars(res)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    playFeedback(res.every(rowOk) ? 'correct' : 'incorrect')
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
   // '맞음으로' ↔ '다시 오답으로' — 맞음으로는 ⭐를 끄고(시험 전부터 켜져 있던 것도, ADR-063), 되돌리면 다시 켠다
@@ -384,7 +387,7 @@ export default function OnlineTest() {
   return (
     <>
       <TopNav />
-      <main className="shell">
+      <main className="shell practice-paper paper-exam">
         <p style={{ margin: '0 0 14px' }}>
           <Link to={`/decks/${deckId}`} className="hero-secondary">{t('← 덱으로')}</Link>
         </p>
@@ -472,6 +475,8 @@ export default function OnlineTest() {
                         aria-label={t('{n}번 읽기', { n: r.no })}
                         placeholder={t('읽기')}
                         lang="ja"
+                        autoComplete="off"
+                        spellCheck={false}
                         value={answers[i]?.reading ?? ''}
                         disabled={!!results}
                         onChange={(e) => update(i, 'reading', e.target.value)}
@@ -484,6 +489,9 @@ export default function OnlineTest() {
                     className={`otest-input${res && !res.meaningOk && !res.override ? ' bad' : ''}`}
                     aria-label={t('{n}번 뜻', { n: r.no })}
                     placeholder={t('뜻')}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
                     value={answers[i]?.meaning ?? ''}
                     disabled={!!results}
                     onChange={(e) => update(i, 'meaning', e.target.value)}

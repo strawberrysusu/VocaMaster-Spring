@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
+import { StampBook } from '../components/ReviewStamp'
 import TopNav from '../components/TopNav'
 import { t } from '../i18n'
 
@@ -47,6 +48,7 @@ export default function Stats() {
 
         {data && (
           <>
+            <StampBook days={data.days} />
             <div className="stats-grid4">
               <Tile label={t('현재 연속')} value={data.streak} unit={t('일')} foot={data.streak > 0 ? t('오늘도 이어가는 중') : t('오늘 학습하면 다시 시작')} />
               <Tile label={t('최고 연속')} value={data.bestStreak} unit={t('일')} foot={t('역대 기록')} />

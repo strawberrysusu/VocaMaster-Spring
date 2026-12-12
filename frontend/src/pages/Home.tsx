@@ -5,6 +5,8 @@ import { getLang, t, type Lang } from '../i18n'
 import { getRecentStudy, agoLabel, resumePath } from '../lib/recent'
 import TopNav from '../components/TopNav'
 import { fetchStudyRanking, rankBadge, type StudyRanking } from '../api/ranking'
+import { DeckCover } from '../components/DeckCover'
+import { Frontispiece } from '../components/Frontispiece'
 import { ICON } from '../components/icons'
 
 interface TodaySummary {
@@ -88,14 +90,13 @@ export default function Home() {
     return (
       <>
         <TopNav />
-        <main className="shell">
+        <main className="shell diary">
           <div className="section-head">
             <h1>{t('시작하기')}</h1>
             <span className="date">{today}</span>
           </div>
-          <section className="hero onboard">
-            <h2 className="onboard-title">{t('첫 단어장을 만들어볼까요?')}</h2>
-            <p className="hero-copy">{t('Quizlet 대신, 내 것으로. 3분이면 충분해요.')}</p>
+          <Frontispiece due={0} minutes={0} onboarding />
+          <section className="intro-steps">
             <div className="onboard-steps">
               <div className="onboard-step">
                 <span className="step-num">1</span>
@@ -113,7 +114,6 @@ export default function Home() {
                 <span>{t('간격은 라이트너가 알아서')}</span>
               </div>
             </div>
-            <Link to="/decks" className="cta">{t('첫 덱 만들기')}</Link>
           </section>
         </main>
       </>
@@ -123,69 +123,19 @@ export default function Home() {
   return (
     <>
       <TopNav streak={summary?.streak} />
-      <main className="shell">
+      <main className="shell diary">
         <div className="section-head">
-          <h1>{t('오늘의 복습')}</h1>
+          <h1>{t('오늘의 단어')}</h1>
           <span className="date">{today}</span>
         </div>
 
         {error && <p className="error" role="alert">{error}</p>}
 
-        <section className="hero">
-          <div className="hero-main">
-            <div>
-              <div className="hero-count">
-                <span className="num big">{due}</span>
-                <span className="unit">{t('장')}</span>
-              </div>
-              {due > 0 ? (
-                <>
-                  <p className="hero-copy">{t('복습 시간이 된 카드가 기다리고 있어요.')}</p>
-                  <p className="hero-sub">{t('약 {n}분 예상', { n: dueMinutes })}</p>
-                </>
-              ) : (
-                <>
-                  <p className="hero-copy">{t('지금은 복습할 카드가 없어요.')}</p>
-                  <p className="hero-sub">{t('새 단어를 추가하거나, 잠시 쉬어가요')}</p>
-                </>
-              )}
-            </div>
-            <div className="hero-actions">
-              {due > 0 ? (
-                <Link to="/study" className="cta">{t('오늘 복습 시작')}</Link>
-              ) : (
-                <span className="cta disabled">{t('오늘 복습 시작')}</span>
-              )}
-              <Link to="/decks" className="hero-secondary">{t('내 덱 보기')}</Link>
-            </div>
-          </div>
+        {summary && (
+          <Frontispiece due={due} minutes={dueMinutes} deck={recentDecks[0]?.deck ?? fallbackDecks[0]} />
+        )}
 
-          {boxes && (
-            <div className="ladder">
-              <div className="ladder-head">
-                <span className="title">{t('라이트너 박스 분포')}</span>
-                <span className="hint">{t('오른쪽으로 갈수록 복습 간격이 길어져요')}</span>
-              </div>
-              <div className="ladder-bars">
-                {boxes.map((b) => (
-                  <div key={b.box} className="ladder-col">
-                    <span className="count">{b.count}</span>
-                    <div
-                      className="bar"
-                      style={{
-                        height: `${Math.max(6, Math.round((b.count / maxBox) * 46))}px`,
-                        background: b.box <= 2 ? 'var(--a)' : 'var(--bar-rest)',
-                      }}
-                    />
-                    <span className="label">{b.box}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-
-        <div className="home-2col">
+        <div className={folderCards.length ? 'home-2col' : 'home-shelf'}>
           <section className="home-panel">
             <div className="panel-head">
               <h2>{t('최근 학습 덱')}</h2>
@@ -193,6 +143,7 @@ export default function Home() {
             </div>
             {recentDecks.map(({ deck, at, mode }) => (
               <div className="recent-row" key={deck.id}>
+                <DeckCover id={deck.id} />
                 <div className="recent-info">
                   <Link to={`/decks/${deck.id}`} className="recent-title">{deck.title}</Link>
                   <p className="recent-meta">
@@ -206,6 +157,7 @@ export default function Home() {
             ))}
             {fallbackDecks.map((d) => (
               <div className="recent-row" key={d.id}>
+                <DeckCover id={d.id} />
                 <div className="recent-info">
                   <Link to={`/decks/${d.id}`} className="recent-title">{d.title}</Link>
                   <p className="recent-meta">{t('카드 {n}장', { n: d.cardCount })}</p>
@@ -219,7 +171,7 @@ export default function Home() {
             {decks === null && <p className="muted">{t('불러오는 중...')}</p>}
           </section>
 
-          <section className="home-panel">
+          {folderCards.length > 0 && <section className="home-panel">
             <div className="panel-head">
               <h2>{t('내 폴더')}</h2>
               <span className="panel-sub">{t('덱 {n}개', { n: decks?.length ?? 0 })}</span>
@@ -236,10 +188,7 @@ export default function Home() {
                 <span className="folder-row-arrow">›</span>
               </Link>
             ))}
-            {folderCards.length === 0 && (
-              <p className="muted">{t('내 덱의 "＋ 새 폴더"로 덱을 정리할 수 있어요.')}</p>
-            )}
-          </section>
+          </section>}
         </div>
 
         {summary && (
@@ -287,6 +236,30 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
+            </div>
+          </div>
+        )}
+
+        {boxes && (
+          <div className="ladder">
+            <div className="ladder-head">
+              <span className="title">{t('라이트너 박스 분포')}</span>
+              <span className="hint">{t('오른쪽으로 갈수록 복습 간격이 길어져요')}</span>
+            </div>
+            <div className="ladder-bars">
+              {boxes.map((b) => (
+                <div key={b.box} className="ladder-col">
+                  <span className="count">{b.count}</span>
+                  <div
+                    className="bar"
+                    style={{
+                      height: `${Math.max(6, Math.round((b.count / maxBox) * 46))}px`,
+                      background: b.box <= 2 ? 'var(--a)' : 'var(--bar-rest)',
+                    }}
+                  />
+                  <span className="label">{b.box}</span>
+                </div>
+              ))}
             </div>
           </div>
         )}

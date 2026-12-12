@@ -6,7 +6,7 @@
 <!-- design-md:claim scope kind=product-surface lang=en -->
 ### Scope
 
-VocaMaster는 일본어·영어 단어장을 만들고 낱말카드·퀴즈·타이핑·듣기로 외우는 학습 서비스다. 매일 오래 들여다보는 공부 화면이라 조용하고 읽기 쉬워야 한다. 글자는 짙은 잉크색, 바탕은 흰색과 옅은 민트 회색이고, 화면마다 지금 해야 할 한 가지(복습 시작, 알아요, 낱말카드 학습)만 초록으로 둔다.
+VocaMaster는 일본어·영어 단어장을 만들고 낱말카드·퀴즈·타이핑·듣기로 외우는 학습 서비스다. 매일 오래 들여다보는 공부 화면이라 조용하고 읽기 쉬워야 한다. 글자는 짙은 잉크색, 바탕은 아이보리 종이와 옅은 쑥색이고, 화면마다 지금 해야 할 한 가지(복습 시작, 알아요, 낱말카드 학습)만 초록으로 둔다.
 <!-- design-md:claim-end -->
 
 <!-- design-md:claim primary-tasks kind=user-outcomes count=5 lang=en -->
@@ -25,7 +25,7 @@ VocaMaster는 일본어·영어 단어장을 만들고 낱말카드·퀴즈·타
 
 ### Design direction
 
-- 잉크와 민트: 짙은 잉크색 글자, 흰색과 옅은 민트 회색 바탕
+- 종이와 먹빛 잉크를 바탕으로 짙은 잉크색 글자, 아이보리 종이와 옅은 쑥색 바탕
 
 - 한 화면에 초록은 하나
 
@@ -33,13 +33,15 @@ VocaMaster는 일본어·영어 단어장을 만들고 낱말카드·퀴즈·타
 
 ### Principles
 
-- 초록은 화면마다 지금 해야 할 한 가지에만 쓴다: 홈의 복습 시작, 학습 카드의 알아요, 덱 화면의 낱말카드.
+- 홈의 복습 시작, 학습 카드의 알아요, 덱 화면의 낱말카드처럼 주된 동작을 짙은 초록으로 표시한다.
 
-- 색은 뜻을 가진다: 초록은 시작과 맞음, 노랑은 별표(틀린 단어), 빨강은 몰라요와 오답, 파랑은 링크와 키보드 포커스.
+- 정답은 초록, 오답은 빨강, 별표는 노랑이다. 색과 함께 기호와 글자를 표시한다.
 
-- 학습 카드에서는 단어·읽기·뜻·설명 말고 다른 장식을 두지 않는다.
+- 로그인에는 봄 판화를, 홈에는 사계절 판화 중 한 장을 싣는다. 홈에서 그림을 바꾸거나 뜻을 확인해도 학습 기록이 남지 않는다.
+- 복습에서는 노란 줄종이 위에 흰 링 카드를 놓는다. 무지 종이, 초록 책상, 다크 모드도 지원한다. 가림판은 읽기와 뜻 가운데 고른 열만 덮는다.
+- 제목은 명조체, 본문과 조작은 고딕체다. 학습하는 단어를 먼저 읽을 수 있게 그림은 가장자리에 둔다.
 
-- 칸과 칸은 얇은 선으로 나누고 그림자는 쓰지 않는다.
+- 칸과 칸은 얇은 선으로 나눈다. 종이 두께와 책등을 표현할 때만 얕은 그림자를 둔다.
 
 ### Avoid
 
@@ -59,30 +61,30 @@ VocaMaster는 일본어·영어 단어장을 만들고 낱말카드·퀴즈·타
 <!-- design-md:claim foundations kind=rules-or-constraints lang=en -->
 ### Semantic tokens
 
-- **color.action.go**: `#2ee081` — 화면마다 하나뿐인 주요 동작 바탕
-- **color.action.go-hover**: `#58e69a` — 주요 동작에 마우스를 올렸을 때 (초록 80%)
-- **color.border.strong**: `#bac8ce` — 마우스를 올린 카드·버튼 경계선
-- **color.border.subtle**: `#e1e7ea` — 카드·목록·입력칸 경계선
-- **color.danger**: `#c81e34` — 몰라요·오답·삭제 글자
-- **color.danger.surface**: `#fdf2f3` — 몰라요를 고른 칸·오답 줄 바탕
-- **color.ink**: `#033049` — 제목·본문·큰 숫자, 꽉 찬 보조 버튼 바탕
-- **color.link**: `#0266f2` — 링크 글자와 키보드 포커스 링
-- **color.on-go**: `#033049` — 초록 위 글자 — 흰 글자는 쓰지 않는다
+- **color.action.go**: `#18493e` — 화면마다 하나뿐인 주요 동작 바탕
+- **color.action.go-hover**: `#10362e` — 주요 동작에 마우스를 올렸을 때
+- **color.border.strong**: `#a7ad9e` — 마우스를 올린 카드·버튼 경계선
+- **color.border.subtle**: `#d6d3c4` — 카드·목록·입력칸 경계선
+- **color.danger**: `#ae322a` — 몰라요·오답·삭제 글자
+- **color.danger.surface**: `#fff1eb` — 몰라요를 고른 칸·오답 줄 바탕
+- **color.ink**: `#183b35` — 제목·본문·큰 숫자, 꽉 찬 보조 버튼 바탕
+- **color.link**: `#1f594b` — 링크 글자와 키보드 포커스 링
+- **color.on-go**: `#fffef6` — 짙은 초록 바탕의 글자
 - **color.star**: `#b07a00` — 켜진 별 아이콘
 - **color.star.border**: `#fdbe21` — 별표된 버튼 테두리
 - **color.star.surface**: `#fff8e1` — 별표된 버튼 바탕
 - **color.star.text**: `#7a5600` — 별표된 버튼 글자
-- **color.success**: `#007a5e` — 정답 글자
-- **color.success.surface**: `#eef9f3` — 정답 칸·정답 줄 바탕
-- **color.surface.base**: `#ffffff` — 카드·위쪽 바·사이드바 바탕, 잉크 버튼의 글자
-- **color.surface.page**: `#f9fbfa` — 페이지 바탕
-- **color.surface.tint**: `#eff5f3` — 현재 메뉴·약한 버튼·검색창 바탕 (옅은 민트 회색)
-- **color.text.muted**: `#5d6a70` — 흐린 글자·메타 정보·후리가나 — 옅은 민트 회색 위에서도 4.5:1 이상
-- **color.text.secondary**: `#3b474a` — 보조 글자, 사이드바 메뉴 글자
+- **color.success**: `#14634b` — 정답 글자
+- **color.success.surface**: `#eaf6ee` — 정답 칸·정답 줄 바탕
+- **color.surface.base**: `#fffef9` — 카드 바탕
+- **color.surface.page**: `#f7f5ec` — 페이지와 내비게이션 바탕
+- **color.surface.tint**: `#eaece2` — 현재 메뉴·약한 버튼·검색창 바탕 (옅은 쑥색)
+- **color.text.muted**: `#56615a` — 흐린 글자·메타 정보·후리가나 — 옅은 쑥색 위에서도 4.5:1 이상
+- **color.text.secondary**: `#394b44` — 보조 글자, 사이드바 메뉴 글자
 - **motion.duration.state**: `120ms` — 경계선·바탕·글자색이 바뀌는 상태 전환
 - **motion.duration.swipe**: `180ms` — 학습 카드를 밀어 넘길 때 제자리로 돌아오는 이동
-- **radius.card**: `8px` — 카드·패널·창
-- **radius.control**: `6px` — 버튼·입력칸·메뉴 항목
+- **radius.card**: `5px` — 카드·패널·창
+- **radius.control**: `4px` — 버튼·입력칸·메뉴 항목
 - **space.gap**: `16px` — 카드와 카드 사이
 
 ### Contrast pairs
@@ -108,17 +110,17 @@ Required.
 
 ### Foundation rules
 
-- 주요 동작 초록(color.action.go)은 화면마다 하나만 두고 글자는 color.on-go로 쓴다. 초록 위에 흰 글자를 쓰지 않는다.
+- 주요 동작 초록(color.action.go)은 화면마다 하나만 두고 글자는 color.on-go로 쓴다.
 
 - 그 밖의 꽉 찬 버튼(만들기, 추가, 로그인)은 잉크색 바탕에 흰 글자, 나머지 버튼은 흰 바탕에 color.border.subtle 경계선.
 
-- 링크 글자와 키보드 포커스 링은 파랑(color.link). 포커스 링은 2px, 바깥으로 2px 띄운다.
+- 링크 글자와 키보드 포커스 링은 짙은 초록(color.link). 포커스 링은 2px, 바깥으로 2px 띄운다.
 
 - 카드·패널·목록은 흰 바탕에 1px 경계선, 그림자는 쓰지 않는다. 마우스를 올리면 경계선만 color.border.strong으로 진해진다.
 
-- 모서리는 버튼·입력칸 6px, 카드·창 8px. 완전한 원은 아바타·점·진행 막대처럼 원래 둥근 것에만 쓴다.
+- 모서리는 버튼·입력칸 4px, 카드·창 5px. 완전한 원은 아바타·점·진행 막대처럼 원래 둥근 것에만 쓴다.
 
-- 움직임(motion)은 상태 전환 120ms 색 바뀜과 학습 카드 밀기 180ms만 쓴다. 화면 진입 애니메이션, 떠오르기, 커지기는 쓰지 않는다.
+- 카드 뒤집기는 기본 180ms다. 빠르게 120ms, 느리게 320ms, 끄기를 선택할 수 있다. 시스템 동작 줄이기를 우선한다. 피드백은 선택한 칸 주변에서만 짧게 보이고 효과음과 각각 끌 수 있다.
 
 - prefers-reduced-motion을 켠 사용자에게는 카드 밀기 이동과 색 전환(transition)까지 끈다.
 
@@ -278,7 +280,7 @@ Required.
 
 ### Component: nav-item
 
-**Semantics:** 사이드바(폰에서는 아래 탭바)의 메뉴 한 줄. 현재 화면은 옅은 민트 회색 바탕에 잉크색 굵은 글자.
+**Semantics:** 사이드바(폰에서는 아래 탭바)의 메뉴 한 줄. 현재 화면은 옅은 쑥색 바탕에 잉크색 굵은 글자.
 
 - Anatomy: 아이콘, 글자
 - Variants: 보통, 현재 화면
@@ -393,7 +395,7 @@ Required.
 
 ### Component: surface-card
 
-**Semantics:** 내용을 담는 틀. 흰 바탕, 1px 경계선, 8px 모서리, 그림자 없음.
+**Semantics:** 내용을 담는 틀. 흰 바탕, 1px 경계선, 5px 모서리, 그림자 없음.
 
 - Anatomy: 제목 줄, 내용
 - Variants: 홈 히어로, 패널, 단어 목록, 결과 패널

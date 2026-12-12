@@ -4,6 +4,7 @@ import { recordRecentStudy } from '../lib/recent'
 import { fetchAllCards, setStarred, type CardDto } from '../api/cards'
 import TopNav from '../components/TopNav'
 import { isTtsSupported, speakTimes } from '../lib/tts'
+import { playFeedback } from '../lib/feedback'
 import { matchesAnswer, normalizeAnswer } from '../lib/answerMatch'
 import { t } from '../i18n'
 import { ICON } from '../components/icons'
@@ -50,6 +51,23 @@ function spellingMatch(typed: string, card: CardDto): boolean {
     typedNorm === normalizeAnswer(card.front) ||
     (!!card.reading && typedNorm === normalizeAnswer(card.reading)) ||
     matchesAnswer(typed, card.front, card.reading)
+  )
+}
+
+// 재생 전에 카드 원문이나 읽기는 노출하지 않고 현재 문제 번호만 테이프에 표시한다.
+function Cassette({ track, total }: { track: number | null; total: number }) {
+  return (
+    <div className={`cassette${track !== null ? ' spinning' : ''}`} aria-hidden="true">
+      <div className="cassette-label">
+        <span>VocaMaster</span>
+        <span>{track === null ? '—' : track + 1} / {total}</span>
+      </div>
+      <div className="cassette-window">
+        <span className="cassette-hub" />
+        <span className="cassette-gauge" />
+        <span className="cassette-hub" />
+      </div>
+    </div>
   )
 }
 
@@ -136,12 +154,12 @@ export default function Listening() {
   }
 
   const activePool = starredOnly ? pool.filter((c) => c.starred) : pool
+  const questionCount = Math.min(activePool.length, Math.max(1, Math.trunc(count)))
 
   function start() {
     if (deckId) recordRecentStudy(deckId, 'listening') // 홈 '최근 학습 덱' 재료
-    const n = Math.max(1, Math.min(count, activePool.length))
     const base = ordered ? [...activePool] : [...activePool].sort(() => Math.random() - 0.5)
-    const q = base.slice(0, n).map((card) => ({ card, spelling: '', meaning: '' }))
+    const q = base.slice(0, questionCount).map((card) => ({ card, spelling: '', meaning: '' }))
     roundRef.current++
     setQueue(q)
     setGraded(false)
@@ -155,7 +173,13 @@ export default function Listening() {
     setQueue((q) => q.map((it, j) => (j === i ? { ...it, [field]: v } : it)))
   }
 
+  const scoreRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (graded) scoreRef.current?.focus()
+  }, [graded])
+
   function grade() {
+    if (graded) return
     stopAll()
     const marked = queue.map((it) => ({
       ...it,
@@ -164,7 +188,9 @@ export default function Listening() {
     }))
     setQueue(marked)
     setGraded(true)
-    void starWrong(marked.filter(isWrong).map((it) => it.card.id))
+    const wrongIds = marked.filter(isWrong).map((it) => it.card.id)
+    void starWrong(wrongIds)
+    playFeedback(wrongIds.length === 0 ? 'correct' : 'incorrect')
   }
 
   /** 틀린 카드에 ⭐ — 실패하면 '별표 다시 시도'가 같은 카드를 다시 보낸다 (이미 켜진 것은 서버가 그대로 둔다) */
@@ -194,11 +220,12 @@ export default function Listening() {
   return (
     <>
       <TopNav />
-      <main className="shell">
+      <main className="shell practice-paper paper-listen">
         <p style={{ margin: '0 0 14px' }}>
           <Link to={`/decks/${deckId}`} className="hero-secondary">{t('← 덱으로')}</Link>
         </p>
-        <div className="page-head">
+        <div className="page-head listen-head">
+          <Cassette track={playingIdx} total={phase === 'setup' ? questionCount : queue.length} />
           <div>
             <h1>{t('듣기 받아쓰기')}</h1>
             <p className="sub">
@@ -216,11 +243,13 @@ export default function Listening() {
               <span className="setup-label">{t('문제 수')}</span>
               <input
                 type="number"
+                aria-label={t('문제 수')}
                 className="count-input"
                 min={1}
                 max={activePool.length || 1}
-                value={count}
+                value={activePool.length ? Math.min(count, activePool.length) : count}
                 onChange={(e) => setCount(Number(e.target.value))}
+                onBlur={() => setCount(questionCount || 1)}
               />
               <span className="muted" style={{ fontSize: 13 }}>{starredOnly ? t('/ 카드 {n}장 (별표)', { n: activePool.length }) : t('/ 카드 {n}장', { n: activePool.length })}</span>
             </div>
@@ -260,14 +289,16 @@ export default function Listening() {
                   <button key={n} className={times === n ? 'active' : ''} onClick={() => setTimes(n)}>{t('{n}회', { n })}</button>
                 ))}
               </div>
-              <span className="setup-label" style={{ marginLeft: 10 }}>{t('간격')}</span>
+            </div>
+            <div className="setup-row">
+              <span className="setup-label">{t('간격')}</span>
               <div className="sort-tabs">
                 {[1, 1.8, 3].map((g) => (
                   <button key={g} className={gapSec === g ? 'active' : ''} onClick={() => setGapSec(g)}>{t('{n}초', { n: g })}</button>
                 ))}
               </div>
             </div>
-            <div className="answer-buttons">
+            <div className="answer-buttons single">
               <button className="answer-yes" disabled={activePool.length === 0 || !isTtsSupported()} onClick={start}>
                 {t('시험 시작 (전체 재생)')}
               </button>
@@ -280,7 +311,7 @@ export default function Listening() {
           <>
             <div className="listen-toolbar">
               {graded ? (
-                <p className="result-line" style={{ margin: 0 }}>
+                <p ref={scoreRef} tabIndex={-1} className="result-line" role="status" style={{ margin: 0 }}>
                   {t('스펠링')} <b>{spellScore}/{queue.length}</b> · {t('뜻')} <b>{meanScore}/{queue.length}</b>
                   {star.state !== 'idle' && (
                     <span className="otest-star-note" role="status">
@@ -304,11 +335,12 @@ export default function Listening() {
               ) : (
                 <>
                   <button className="answer-no" onClick={() => playAll(queue, 0)}>{t('▶ 전체 재생 (1번부터)')}</button>
-                  <span className="muted" style={{ fontSize: 12.5 }}>
-                    {t('줄의 스피커 버튼 = 그 문제만 다시 듣기 ({n}회)', { n: times })}
+                  <span className="muted" role="status" style={{ fontSize: 12.5 }}>
+                    {playingIdx === null ? t('줄의 스피커 버튼 = 그 문제만 다시 듣기 ({n}회)', { n: times }) : t('{n}번 재생 중', { n: playingIdx + 1 })}
                   </span>
                 </>
               )}
+              {playingIdx !== null && <button className="listen-stop" onClick={stopAll}>{t('재생 중지')}</button>}
             </div>
 
             <div className="listen-sheet">
@@ -321,12 +353,19 @@ export default function Listening() {
                     </button>
                     <input
                       placeholder={t('스펠링 (단어 또는 읽기)')}
+                      aria-label={t('{n}번 스펠링', { n: i + 1 })}
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
                       value={it.spelling}
                       disabled={graded}
                       onChange={(e) => updateItem(i, 'spelling', e.target.value)}
                     />
                     <input
                       placeholder={t('뜻')}
+                      aria-label={t('{n}번 뜻', { n: i + 1 })}
+                      autoComplete="off"
+                      spellCheck={false}
                       value={it.meaning}
                       disabled={graded}
                       onChange={(e) => updateItem(i, 'meaning', e.target.value)}
@@ -347,10 +386,10 @@ export default function Listening() {
               ))}
             </div>
 
-            <div className="answer-buttons" style={{ marginTop: 20 }}>
+            <div className={`answer-buttons${graded ? '' : ' single'}`} style={{ marginTop: 20 }}>
               {graded ? (
                 <>
-                  <button className="answer-no" onClick={() => setPhase('setup')}>{t('다시 설정')}</button>
+                  <button className="answer-no" onClick={() => { stopAll(); setPhase('setup') }}>{t('다시 설정')}</button>
                   <Link to={`/decks/${deckId}`} className="answer-yes" style={{ textDecoration: 'none', textAlign: 'center' }}>
                     {t('덱으로')}
                   </Link>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { recordRecentStudy } from '../lib/recent'
+import { playFeedback, primeFeedback } from '../lib/feedback'
 import TopNav from '../components/TopNav'
 import SpeakButton from '../components/SpeakButton'
 import { t } from '../i18n'
@@ -52,7 +53,10 @@ export default function Typing() {
   const [cardCount, setCardCount] = useState<number | null>(null)   // 문제 수 상한 = 덱 카드 수
 
   useEffect(() => {
-    api<{ cardCount: number }>(`/decks/${deckId}`).then((d) => setCardCount(d.cardCount)).catch(() => {})
+    api<{ cardCount: number }>(`/decks/${deckId}`).then(({ cardCount }) => {
+      setCardCount(cardCount)
+      if (cardCount > 0) setCount((value) => Math.min(value, cardCount))
+    }).catch(() => {})
   }, [deckId])
 
   const [session, setSession] = useState<StartResp | null>(null)
@@ -69,6 +73,10 @@ export default function Typing() {
   useEffect(() => {
     if (session && !result && !summary) inputRef.current?.focus()
   }, [session, idx, result, summary])
+
+  useEffect(() => {
+    if (result) playFeedback(result.correct ? 'correct' : 'incorrect')
+  }, [result])
 
   async function start(opts?: { sourceSessionId?: number }) {
     if (busy) return
@@ -96,7 +104,9 @@ export default function Typing() {
   async function submit() {
     if (!session || result || busy) return
     if (!typed.trim()) return   // 빈 입력은 서버도 오답 처리하지만, 실수 제출은 막는다
+    primeFeedback()
     setBusy(true)
+    setError('')
     try {
       const q = session.questions[idx]
       const res = await api<AnswerResp>(`/decks/${deckId}/typing-sessions/${session.sessionId}/answers`, {
@@ -114,17 +124,21 @@ export default function Typing() {
   }
 
   async function next() {
-    if (!session) return
+    if (!session || !result || busy) return
+    setError('')
     if (idx + 1 < session.questions.length) {
       setIdx(idx + 1)
       setTyped('')
       setResult(null)
       return
     }
+    setBusy(true)
     try {
       setSummary(await api<Summary>(`/decks/${deckId}/typing-sessions/${session.sessionId}/summary`))
     } catch (e) {
       setError((e as Error).message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -134,7 +148,7 @@ export default function Typing() {
   return (
     <>
       <TopNav />
-      <main className="shell study-shell">
+      <main className="shell study-shell practice-paper paper-typing">
         <div className="study-top">
           <Link to={`/decks/${deckId}`} className="hero-secondary">{t('← 덱으로')}</Link>
           {session && !summary && (
@@ -175,7 +189,7 @@ export default function Typing() {
                   onChange={(e) => setCount(Number(e.target.value) || 0)}
                   onBlur={() => setCount((c) => Math.min(Math.max(1, c), cardCount ?? Math.max(1, c)))}
                 />
-                {[10, 20].map((n) => (
+                {[10, 20].filter((n) => cardCount === null || n < cardCount).map((n) => (
                   <button key={n} className={count === n ? 'active' : ''} disabled={busy} onClick={() => setCount(n)}>{n}</button>
                 ))}
                 {cardCount !== null && cardCount > 0 && (
@@ -203,10 +217,11 @@ export default function Typing() {
 
         {session && q && !summary && (
           <>
-            <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={idx}>
+            <div className="progress-track" role="progressbar" aria-label={t('타이핑')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={idx + Number(!!result)}>
               <div className="progress-fill" style={{ width: `${((idx + (result ? 1 : 0)) / total) * 100}%` }} />
             </div>
             <div className="quiz-card">
+              <h1 className="practice-title">{t('타이핑')}</h1>
               <p className="quiz-kicker">{direction === 'front_to_back' ? t('이 단어의 뜻을 입력하세요') : t('이 뜻의 단어를 입력하세요')}</p>
               <p className="quiz-question">
                 {/* 읽기는 답의 절반(한자→읽기 회상) — 채점 후에만 공개. 복습·퀴즈와 같은 규칙 */}
@@ -214,7 +229,7 @@ export default function Typing() {
                 {q.question} <SpeakButton text={q.reading || q.question} />
               </p>
               <form
-                className="typing-form"
+                className={`typing-form${result ? ' paper-burst' : ''}`}
                 onSubmit={(e) => {
                   e.preventDefault()
                   if (result) next()
@@ -228,7 +243,7 @@ export default function Typing() {
                   onChange={(e) => setTyped(e.target.value)}
                   onKeyDown={(e) => {
                     // 일본어·한국어 IME: 변환 확정 Enter는 '조합 중'이라 제출로 치지 않는다 (keyCode 229 = 구형 브라우저 신호)
-                    if (e.key === 'Enter' && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault()
+                    if (e.key === 'Enter' && (e.nativeEvent.isComposing || e.keyCode === 229 || e.repeat)) e.preventDefault()
                   }}
                   placeholder={t('정답 입력 후 Enter')}
                   readOnly={!!result || busy}
@@ -241,12 +256,12 @@ export default function Typing() {
                 {!result ? (
                   <button type="submit" className="btn-primary" disabled={busy || !typed.trim()}>{t('확인')}</button>
                 ) : (
-                  <button type="submit" className="btn-primary">{idx + 1 < total ? t('다음 (Enter)') : t('결과 보기')}</button>
+                  <button type="submit" className="btn-primary" disabled={busy}>{idx + 1 < total ? t('다음 (Enter)') : t('결과 보기')}</button>
                 )}
               </form>
               {result && (
                 <div className="quiz-feedback" style={{ borderTop: 0, paddingTop: 0, marginTop: 14 }}>
-                  <p className={result.correct ? 'ok' : 'ng'}>
+                  <p className={result.correct ? 'ok' : 'ng'} role="status">
                     {result.correct ? t('정답') : <>{t('오답 — 정답은')} <b>{t('"{answer}"', { answer: result.correctAnswer })}</b> <SpeakButton text={result.correctAnswer} /></>}
                   </p>
                 </div>

@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import TopNav from '../components/TopNav'
 import SpeakButton from '../components/SpeakButton'
 import { loadSettings, saveSettings } from '../lib/settings'
+import { playFeedback, primeFeedback } from '../lib/feedback'
 import { recordRecentStudy } from '../lib/recent'
 import { t } from '../i18n'
 
@@ -58,12 +59,16 @@ export default function Quiz() {
   const [cardCount, setCardCount] = useState<number | null>(null)   // 문제 수 상한 = 덱 카드 수
 
   useEffect(() => {
-    api<{ cardCount: number }>(`/decks/${deckId}`).then((d) => setCardCount(d.cardCount)).catch(() => {})
+    api<{ cardCount: number }>(`/decks/${deckId}`).then(({ cardCount }) => {
+      setCardCount(cardCount)
+      if (cardCount > 0) setCount((value) => Math.min(value, cardCount))
+    }).catch(() => {})
   }, [deckId])
 
   const [session, setSession] = useState<StartResp | null>(null)
   const [idx, setIdx] = useState(0)
   const [picked, setPicked] = useState<AnswerResp | null>(null)   // 현재 문제의 제출 결과
+  const [pendingChoice, setPendingChoice] = useState<string | null>(null)
   const [correctCount, setCorrectCount] = useState(0)
   const [summary, setSummary] = useState<Summary | null>(null)
   const [busy, setBusy] = useState(false)
@@ -96,7 +101,10 @@ export default function Quiz() {
 
   async function choose(choice: string) {
     if (!session || picked || busy) return   // 이미 답한 문제는 잠금 (더블클릭·연타 방어)
+    primeFeedback()
     setBusy(true)
+    setPendingChoice(choice)
+    setError('')
     try {
       const q = session.questions[idx]
       const res = await api<AnswerResp>(`/decks/${deckId}/quiz-sessions/${session.sessionId}/answers`, {
@@ -105,11 +113,26 @@ export default function Quiz() {
       })
       setPicked(res)
       if (res.correct) setCorrectCount((n) => n + 1)
-      if (loadSettings().quizAutoAdvance) {
-        // 설정: 답하면 1초 뒤 자동 다음 — 최신 next를 ref로 호출 (타이머가 옛 클로저를 잡지 않게)
-        if (advanceTimer.current) window.clearTimeout(advanceTimer.current)   // 이전 문제의 타이머가 이번 피드백을 일찍 넘기지 않게
-        advanceTimer.current = window.setTimeout(() => nextRef.current(), 1000)
-      }
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setPendingChoice(null)
+      setBusy(false)
+    }
+  }
+
+  async function next() {
+    if (!session || !picked || busy) return
+    if (advanceTimer.current) { window.clearTimeout(advanceTimer.current); advanceTimer.current = null }
+    setError('')
+    if (idx + 1 < session.questions.length) {
+      setIdx(idx + 1)
+      setPicked(null)
+      return
+    }
+    setBusy(true)
+    try {
+      setSummary(await api<Summary>(`/decks/${deckId}/quiz-sessions/${session.sessionId}/summary`))
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -117,33 +140,30 @@ export default function Quiz() {
     }
   }
 
-  async function next() {
-    if (!session || !picked) return   // 답한 상태에서만 — 자동 넘김 타이머와 수동 Enter가 겹쳐도 한 번만 진행
-    if (advanceTimer.current) { window.clearTimeout(advanceTimer.current); advanceTimer.current = null }
-    if (idx + 1 < session.questions.length) {
-      setIdx(idx + 1)
-      setPicked(null)
-      return
-    }
-    try {
-      setSummary(await api<Summary>(`/decks/${deckId}/quiz-sessions/${session.sessionId}/summary`))
-    } catch (e) {
-      setError((e as Error).message)
-    }
-  }
-
   const advanceTimer = useRef<number | null>(null)
   const nextRef = useRef(next)
   nextRef.current = next
 
-  // 키보드: 1~4 선택, Enter/Space 다음
+  // 서버가 채점한 한 문제에 한 번만. 제출 중 화면을 떠나면 소리나 자동 넘김도 생기지 않는다.
+  useEffect(() => {
+    if (!picked) return
+    playFeedback(picked.correct ? 'correct' : 'incorrect')
+    if (!loadSettings().quizAutoAdvance) return
+    const timer = window.setTimeout(() => nextRef.current(), 1000)
+    advanceTimer.current = timer
+    return () => window.clearTimeout(timer)
+  }, [picked])
+
+  // 키보드: 1~6 선택, Enter/Space 다음
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!session || summary) return
+      if (!session || summary || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.target instanceof Element && e.target.closest('a, input, textarea, select, [contenteditable]')) return
       const q = session.questions[idx]
       if (!picked && /^[1-6]$/.test(e.key) && q.choices[Number(e.key) - 1] !== undefined) {
         choose(q.choices[Number(e.key) - 1])
       } else if (picked && (e.key === 'Enter' || e.key === ' ')) {
+        if (e.target instanceof Element && e.target.closest('button:not(:disabled)')) return
         e.preventDefault()
         next()
       }
@@ -158,7 +178,7 @@ export default function Quiz() {
   return (
     <>
       <TopNav />
-      <main className="shell study-shell">
+      <main className="shell study-shell practice-paper paper-quiz">
         <div className="study-top">
           <Link to={`/decks/${deckId}`} className="hero-secondary">{t('← 덱으로')}</Link>
           {session && !summary && (
@@ -200,7 +220,7 @@ export default function Quiz() {
                   onChange={(e) => setCount(Number(e.target.value) || 0)}
                   onBlur={() => setCount((c) => Math.min(Math.max(1, c), cardCount ?? Math.max(1, c)))}
                 />
-                {[10, 20].map((n) => (
+                {[10, 20].filter((n) => cardCount === null || n < cardCount).map((n) => (
                   <button key={n} className={count === n ? 'active' : ''} disabled={busy} onClick={() => setCount(n)}>
                     {n}
                   </button>
@@ -249,39 +269,40 @@ export default function Quiz() {
         {/* 문제 */}
         {session && q && !summary && (
           <>
-            <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={idx}>
+            <div className="progress-track" role="progressbar" aria-label={t('퀴즈')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={idx + Number(!!picked)}>
               <div className="progress-fill" style={{ width: `${((idx + (picked ? 1 : 0)) / total) * 100}%` }} />
             </div>
             <div className="quiz-card">
+              <h1 className="practice-title">{t('쪽지시험')}</h1>
               <p className="quiz-kicker">{direction === 'front_to_back' ? t('이 단어의 뜻은?') : t('이 뜻의 단어는?')}</p>
               <p className="quiz-question">
                 {/* 읽기는 답의 절반(한자→읽기 회상) — 채점 후에만 공개. 복습 카드(8/28)와 같은 규칙 */}
                 {picked !== null && q.reading && <span className="reading">{q.reading}</span>}
                 {q.question} <SpeakButton text={q.reading || q.question} />
               </p>
-              <div className="choice-grid">
+              <div className="choice-grid" aria-busy={pendingChoice !== null}>
                 {q.choices.map((c, i) => {
-                  let cls = 'choice'
-                  if (picked) {
-                    // 서버 채점과 같은 자(trim + lowercase)로 비교 — 대소문자·공백만 다른 답이 엇갈려 칠해지지 않게
-                    if (norm(c) === norm(picked.correctAnswer)) cls += ' correct'
-                    else if (norm(c) === norm(picked.selectedAnswer)) cls += ' wrong'
-                    else cls += ' dim'
-                  }
+                  // 답보다 먼저 오는 클릭은 선택만 표시하고 정오답은 서버의 비교 기준에 맞춘다.
+                  const correct = picked && norm(c) === norm(picked.correctAnswer)
+                  const selected = picked && norm(c) === norm(picked.selectedAnswer)
+                  const state = picked ? (correct ? 'correct' : selected ? 'wrong' : 'dim') : pendingChoice === c ? 'pending' : ''
                   return (
-                    <button key={c} className={cls} disabled={!!picked || busy} onClick={() => choose(c)}>
+                    <button key={c} className={`choice ${state}${selected ? ' paper-burst' : ''}`} disabled={!!picked || busy} onClick={() => choose(c)}>
                       <span className="choice-num">{i + 1}</span>
-                      {c}
+                      <span className="choice-text">{c}</span>
+                      {(correct || selected) && (
+                        <span className="choice-mark" role="img" aria-label={correct ? t('맞음') : t('틀림')}>{correct ? '✓' : '×'}</span>
+                      )}
                     </button>
                   )
                 })}
               </div>
               {picked && (
                 <div className="quiz-feedback">
-                  <p className={picked.correct ? 'ok' : 'ng'}>
+                  <p className={picked.correct ? 'ok' : 'ng'} role="status">
                     {picked.correct ? t('정답') : t('오답 — 정답은 "{answer}"', { answer: picked.correctAnswer })}
                   </p>
-                  <button className="btn-primary" onClick={next}>
+                  <button className="btn-primary" disabled={busy} onClick={next}>
                     {idx + 1 < total ? t('다음 (Enter)') : t('결과 보기')}
                   </button>
                 </div>

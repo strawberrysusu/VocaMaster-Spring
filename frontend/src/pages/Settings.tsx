@@ -7,6 +7,7 @@ import { gap, getLang, t } from '../i18n'
 import { jwtEmail } from '../lib/jwt'
 import { isPlainEnter } from '../lib/keys'
 import { loadSettings, saveSettings, type Settings as SettingsT } from '../lib/settings'
+import { playFeedback } from '../lib/feedback'
 import { isTtsSupported, speak, voicesFor } from '../lib/tts'
 
 // 들어보기 견본 — 그 언어 음성으로 읽을 말이라 화면 언어와 상관없이 그대로 둔다 (번역하지 않음)
@@ -15,6 +16,60 @@ const LANG_LABEL: Record<'en' | 'ja' | 'ko', string> = { en: t('영어'), ja: t(
 
 function emailFromToken(): string {
   return jwtEmail(getToken())   // UTF-8로 읽는다 — 한글 이메일이면 탈퇴 확인이 늘 실패하던 것 (11/14 검토)
+}
+
+// 설정 화면과 복습 화면의 간편 설정은 같은 필드를 수정한다.
+export function PaperPreferences({ settings: s, update }: {
+  settings: SettingsT
+  update: (patch: Partial<SettingsT>) => void
+}) {
+  const silent = s.feedbackTone === 'off'
+  return (
+    <div className="paper-preferences">
+      <label>
+        {t('카드 배경')}
+        <select value={s.paper} onChange={e => update({ paper: e.target.value as SettingsT['paper'] })}>
+          <option value="canary">{t('노란 리갈패드')}</option>
+          <option value="plain">{t('무지 종이')}</option>
+          <option value="forest">{t('초록 책상')}</option>
+          <option value="dark">{t('다크 모드')}</option>
+        </select>
+      </label>
+      <label>
+        {t('카드 뒤집기')}
+        <select value={s.flipSpeed} onChange={e => update({ flipSpeed: e.target.value as SettingsT['flipSpeed'] })}>
+          <option value="fast">{t('빠르게')}</option>
+          <option value="normal">{t('보통')}</option>
+          <option value="slow">{t('느리게')}</option>
+          <option value="off">{t('끄기')}</option>
+        </select>
+      </label>
+      <label>
+        {t('효과음')}
+        <select value={s.feedbackTone} onChange={e => update({ feedbackTone: e.target.value as SettingsT['feedbackTone'] })}>
+          <option value="bell">{t('맑은 종소리')}</option>
+          <option value="wood">{t('나무 실로폰')}</option>
+          <option value="off">{t('끄기')}</option>
+        </select>
+      </label>
+      <label>
+        {t('효과음 크기')}
+        <span className="paper-volume">
+          <input type="range" min="0" max="100" step="5" disabled={silent} value={s.feedbackVolume}
+            onChange={e => update({ feedbackVolume: e.target.valueAsNumber })} />
+          {s.feedbackVolume}%
+        </span>
+      </label>
+      <label>
+        {t('답변할 때 반짝임')}
+        <input type="checkbox" checked={s.answerEffects} onChange={e => update({ answerEffects: e.target.checked })} />
+      </label>
+      <div className="paper-preview">
+        <button className="mode-btn" type="button" disabled={silent || !s.feedbackVolume} onClick={() => playFeedback('again')}>{t('몰라요 듣기')}</button>
+        <button className="mode-btn" type="button" disabled={silent || !s.feedbackVolume} onClick={() => playFeedback('know')}>{t('알아요 듣기')}</button>
+      </div>
+    </div>
+  )
 }
 
 // 설정 — 전부 이 브라우저에만 저장. 목업의 스위치(deckColumns·quizAutoAdvance·음성)를 실물로. 테마색 고르기는 뺐다(ADR-068).
@@ -199,6 +254,11 @@ export default function Settings() {
         </div>
 
         <section className="stat-card settings-section">
+          <h2>{t('카드와 효과음')}</h2>
+          <PaperPreferences settings={s} update={update} />
+        </section>
+
+        <section className="stat-card settings-section">
           <h2>{t('언어')}</h2>
           <p className="muted" style={{ margin: 0 }}>{t('언어는 화면 오른쪽 위에서 바꿔요')}</p>
         </section>
@@ -251,7 +311,7 @@ export default function Settings() {
               <input type="checkbox" checked={s.autoSpeak} onChange={(e) => update({ autoSpeak: e.target.checked })} />
               {t('카드를 뒤집으면 발음 자동 재생')}
             </label>
-            <span className="muted" style={{ fontSize: 12.5 }}>{t('복습 화면의 소리 버튼으로도 켜고 끌 수 있어요 (같은 설정)')}</span>
+            <span className="muted" style={{ fontSize: 12.5 }}>{t('복습 화면의 발음 버튼으로도 켜고 끌 수 있어요.')}</span>
           </div>
           <div className="setup-row" style={{ marginBottom: 12 }}>
             <span className="setup-label">{t('선택지 수')}</span>

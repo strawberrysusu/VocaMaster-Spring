@@ -1,34 +1,34 @@
-/* 디자인 시스템 — 저장소 루트 DESIGN.md '잉크와 민트' (ADR-068).
-   변수 이름 = DESIGN.md 토큰 이름 (color.ink → --color-ink). 색·모서리·움직임 값은 여기서만 정하고, DESIGN.md를 바꾸면 여기도 같이 바꾼다 */
+/* 인쇄물과 문구류에서 가져온 공통 팔레트. 화면별 표현은 styles/에 둔다. */
 :root {
-  --color-ink: #033049;              /* 제목·본문·큰 숫자, 꽉 찬 보조 버튼 */
-  --color-text-secondary: #3b474a;   /* 보조 글자, 메뉴 글자 */
-  --color-text-muted: #5d6a70;       /* 흐린 글자 — #eff5f3 위에서도 5.06:1 */
-  --color-surface-base: #ffffff;     /* 카드·위쪽 바·사이드바 */
-  --color-surface-page: #f9fbfa;     /* 페이지 바탕 */
-  --color-surface-tint: #eff5f3;     /* 현재 메뉴·약한 버튼·검색창 (옅은 민트 회색) */
-  --color-border-subtle: #e1e7ea;    /* 카드·목록·입력칸 경계선 */
-  --color-border-strong: #bac8ce;    /* 마우스를 올린 카드·버튼, 떠 있는 메뉴 경계선 */
-  --color-action-go: #2ee081;        /* 화면마다 하나뿐인 주요 동작 (복습 시작·알아요·낱말카드) */
-  --color-action-go-hover: #58e69a;
-  --color-on-go: #033049;            /* 초록 위 글자 — 흰 글자 금지 */
-  --color-link: #0266f2;             /* 링크 글자와 키보드 포커스 링 */
-  --color-danger: #c81e34;           /* 몰라요·오답·삭제 */
-  --color-danger-surface: #fdf2f3;
-  --color-success: #007a5e;          /* 정답 글자 */
-  --color-success-surface: #eef9f3;
+  --paper-serif: Georgia, 'Noto Serif KR', Batang, serif;
+  --paper-jp: Georgia, 'Noto Serif JP', 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif KR', serif;
+  --paper-red: #ab3e2b;
+  --color-ink: #183b35;
+  --color-text-secondary: #394b44;
+  --color-text-muted: #56615a;
+  --color-surface-base: #fffef9;
+  --color-surface-page: #f7f5ec;
+  --color-surface-tint: #eaece2;
+  --color-border-subtle: #d6d3c4;
+  --color-border-strong: #a7ad9e;
+  --color-action-go: #18493e;
+  --color-action-go-hover: #10362e;
+  --color-on-go: #fffef6;
+  --color-link: #1f594b;
+  --color-danger: #ae322a;
+  --color-danger-surface: #fff1eb;
+  --color-success: #14634b;
+  --color-success-surface: #eaf6ee;
   --color-star: #b07a00;             /* 켜진 별 아이콘 (그림 3:1) */
   --color-star-surface: #fff8e1;
   --color-star-border: #fdbe21;
   --color-star-text: #7a5600;
-  --radius-control: 6px;             /* 버튼·입력칸·메뉴 항목·꼬리표 */
-  --radius-card: 8px;                /* 카드·패널·창 */
+  --radius-control: 4px;             /* 버튼·입력칸·메뉴 항목·꼬리표 */
+  --radius-card: 5px;                /* 카드·패널·창 */
   --motion-duration-state: 120ms;    /* 경계선·바탕·글자색 전환 */
   --motion-duration-swipe: 180ms;    /* 학습 카드 밀기 (Study.tsx flyOut의 시간과 같다) */
 
-  /* 예전 이름 — 화면 코드 곳곳에서 쓰므로 위 토큰을 가리키게만 둔다.
-     --a·--a-soft는 설정의 테마색 고르기가 덮어쓴다(lib/settings.ts). 기본은 잉크 */
-  --a: var(--color-ink);
+  --a: #194a40;
   --a-soft: var(--color-surface-tint);
   --bg: var(--color-surface-page);
   --ink: var(--color-ink);
@@ -466,64 +466,6 @@ html:has(.topbar) {
   text-decoration: none;
 }
 .link:hover { text-decoration: underline; }
-
-/* ── 히어로 카드 ── */
-.hero {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: none;
-  overflow: hidden;
-}
-
-.hero-main {
-  padding: 44px 44px 40px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 40px;
-  flex-wrap: wrap;
-}
-
-.hero-count {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.hero-count .big {
-  font-size: 96px;
-  line-height: 0.86;
-  letter-spacing: -0.04em;
-  color: var(--a);
-}
-
-.hero-count .unit {
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  padding-bottom: 8px;
-}
-
-.hero-copy {
-  margin: 18px 0 0;
-  font-size: 16.5px;
-  color: var(--sub);
-}
-
-.hero-sub {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: var(--muted-2);
-}
-
-.hero-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-  flex-shrink: 0;
-}
 
 .cta {
   padding: 19px 34px;
@@ -1258,19 +1200,6 @@ html:has(.topbar) {
 }
 
 /* ── 온보딩 (신규 유저 빈 상태 — 디자인 v2) ── */
-.onboard {
-  text-align: center;
-  padding: 52px 40px 48px;
-}
-
-.onboard-title {
-  margin: 0;
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink-2);
-}
-
 .onboard-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1418,14 +1347,6 @@ button:disabled {
 
   .streak-pill {
     display: none;
-  }
-
-  .hero-main {
-    padding: 28px 22px 26px;
-  }
-
-  .hero-count .big {
-    font-size: clamp(56px, 18vw, 96px);
   }
 
   .ladder {
@@ -2763,5 +2684,4 @@ button.search-more.as-link { border: none; background: none; padding: 0; font: i
 .rank-points,
 .otest-no,
 .stat-card .value .big,
-.hero-count .big,
 .activity-axis { font-variant-numeric: tabular-nums; }

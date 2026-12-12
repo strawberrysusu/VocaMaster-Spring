@@ -220,6 +220,23 @@ class ReviewServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("홈에는 첫 복습 카드 한 장만, 같은 시각이면 본 복습과 같은 순서로 나온다")
+    void previewDueCard_onlyFirstWithoutChangingProgress() {
+        assertTrue(reviewService.previewDueCard(user.getId()).isEmpty());
+        Card next = cardRepository.save(Card.builder().front("next").back("다음").deck(deck).build());
+        LocalDateTime dueAt = LocalDateTime.now(KST).minusMinutes(10);
+        saveProgress(user, card, 1, dueAt);
+        saveProgress(user, next, 1, dueAt);
+
+        List<DueCardResponse> preview = reviewService.previewDueCard(user.getId());
+        assertEquals(1, preview.size());
+        assertEquals(card.getId(), preview.get(0).getCardId());
+        List<DueCardResponse> due = reviewService.getDueCards(user.getId(), null);
+        assertEquals(2, due.size());
+        assertEquals(preview.get(0).getCardId(), due.get(0).getCardId());
+    }
+
+    @Test
     @DisplayName("due 조회 — 다른 사용자의 progress는 안 섞임")
     void getDueCards_isolatedPerUser() {
         User other = userRepository.save(User.builder()
@@ -234,6 +251,7 @@ class ReviewServiceTest extends AbstractIntegrationTest {
 
         assertEquals(1, due.size());
         assertEquals(card.getId(), due.get(0).getCardId(), "내 progress만 나와야 함");
+        assertEquals(card.getId(), reviewService.previewDueCard(user.getId()).get(0).getCardId());
     }
 
     @Test

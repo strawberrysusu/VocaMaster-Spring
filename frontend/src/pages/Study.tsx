@@ -5,7 +5,11 @@ import { api, ApiError } from '../api/client'
 import { fetchAllCards, toggleCardStar } from '../api/cards'
 import { recordRecentStudy } from '../lib/recent'
 import { splitSubmission } from '../lib/submitChunks'
-import { loadSettings, saveSettings } from '../lib/settings'
+import { loadSettings, saveSettings, type Settings } from '../lib/settings'
+import { playFeedback } from '../lib/feedback'
+import { useDropdown } from '../lib/useDropdown'
+import { PaperPreferences } from './Settings'
+import { ReviewStamp } from '../components/ReviewStamp'
 import { isTtsSupported, speak, stopSpeaking } from '../lib/tts'
 import TopNav from '../components/TopNav'
 import { t } from '../i18n'
@@ -127,7 +131,10 @@ export default function Study() {
   const [retryBlocked, setRetryBlocked] = useState(false)
   const [error, setError] = useState('')
   // 9/17 뒤집으면 자동 발음 — 설정(localStorage)과 같은 값. 이 화면의 🔊 스위치가 설정을 바꾼다
-  const [autoSpeak, setAutoSpeak] = useState(() => loadSettings().autoSpeak)
+  const [preferences, setPreferences] = useState(loadSettings)
+  const { autoSpeak } = preferences
+  const panel = useDropdown()
+  const [feedback, setFeedback] = useState<boolean | null>(null)
   // 9/17 스와이프 — 카드가 손가락을 따라간 거리(px). 0이면 제자리
   const [dragX, setDragX] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -243,18 +250,20 @@ export default function Study() {
 
   const total = queue?.length ?? 0
   const card = queue && idx < total ? queue[idx] : null
-  currentCardId.current = card ? card.cardId : null
+  const cardId = card?.cardId ?? null
+  currentCardId.current = cardId
 
   // 카드가 실제로 바뀐 뒤에야 잠금을 푼다 — 타이머로 풀면 느린 기기에서 여전히 두 칸 넘어간다.
   // 겸사겸사 포커스를 카드로 옮겨 Enter 연타가 방금 누른 버튼을 다시 때리지 않게 한다.
   useEffect(() => {
     advancing.current = false
-    setDragX(0)   // 화살표·버튼으로 넘어온 경우의 안전장치 (스와이프는 flyOut이 pick 전에 이미 0으로 돌린다)
+    setDragX(0)   // 화살표·버튼으로 넘어온 경우의 안전장치 (스와이프는 flyOut이 goNext 전에 이미 0으로 돌린다)
     setFlyingCls(false)
-    if (card) cardRef.current?.focus({ preventScroll: true })
-  }, [idx, reviewing, card])
+    setFeedback(null)
+    if (cardId !== null) cardRef.current?.focus({ preventScroll: true })
+  }, [idx, reviewing, cardId])
 
-  // 화면을 떠나면 읽던 발음을 끊고, 날아가는 중이던 카드의 늦은 채점 예약도 취소한다
+  // 화면을 떠나면 읽던 발음을 끊고, 날아가는 중이던 카드의 다음 화면 이동 예약도 취소한다
   useEffect(() => () => {
     stopSpeaking()
     if (flyTimer.current !== null) window.clearTimeout(flyTimer.current)
@@ -264,17 +273,31 @@ export default function Study() {
   const draftCount = Object.keys(answers).length
   const answeredInQueue = queue ? queue.filter((c) => answers[c.cardId] !== undefined).length : 0
 
-  /** 답을 고른다. 이미 고른 카드도 그대로 덮어쓴다 — 이게 '제출 전 답안 수정'의 전부다 */
-  function pick(correct: boolean) {
+  /** 버튼과 스와이프 모두 손을 뗀 시점에 답을 정하고, 이동만 애니메이션 뒤로 미룬다. */
+  function recordPick(correct: boolean) {
     // 제출을 한 번 시도한 뒤에는 답을 고칠 수 없다. 동결본과 달라지면
     // 재시도가 '다른 답안'이 되어 서버가 409로 거절한다
     // flying: 카드가 날아가는 0.18초 동안은 채점·이동을 전부 막는다. 안 막으면 버튼이 먼저 카드를 넘기고,
-    // 뒤늦게 도착한 스와이프 채점이 '옛 화면 기준'으로 한 번 더 넘겨 인덱스가 범위를 벗어난다(화면이 빔).
+    // 뒤늦게 도착한 스와이프 타이머가 '옛 화면 기준'으로 한 번 더 넘겨 인덱스가 범위를 벗어난다(화면이 빔).
     // 몰라요를 눌렀다면 같은 카드에 알아요를 덮어쓰기도 했다 (9/17 Codex 재현, PR #10 회귀)
-    if (!card || advancing.current || attempted || flying.current || browseOnly) return   // 카드 학습은 채점이 없다
+    if (!card || advancing.current || attempted || flying.current || browseOnly) return false
     advancing.current = true
     setAnswers((prev) => ({ ...prev, [card.cardId]: correct }))
-    goNext()
+    stopSpeaking()
+    playFeedback(correct ? 'know' : 'again')
+    setFeedback(correct)
+    return true
+  }
+
+  function pick(correct: boolean) {
+    if (!card || !recordPick(correct)) return
+    // 답은 바로 기록한다. 버튼 피드백이 보이는 동안 중복 입력은 스와이프와 같은 잠금으로 막는다.
+    flying.current = true
+    flyTimer.current = window.setTimeout(() => {
+      flyTimer.current = null
+      flying.current = false
+      if (currentCardId.current === card.cardId) goNext()
+    }, 150)
   }
 
   function goNext() {
@@ -404,18 +427,23 @@ export default function Study() {
    * 그래서 별도의 '다시 듣기' 버튼이 없다 (9/17, 사용자 제안: 버튼은 켜기/끄기 스위치로).
    */
   function flip() {
-    if (!card) return
+    if (!card || flying.current) return
     const next = !revealed
     setRevealed(next)
     if (next && autoSpeak) speak(speakText)
     else if (!next) stopSpeaking()
   }
 
+  function updatePreferences(patch: Partial<Settings>) {
+    const next = { ...loadSettings(), ...patch }
+    saveSettings(next)
+    setPreferences(next)
+  }
+
   /** 🔊 스위치 — 설정과 같은 값(설정 화면에도 보인다). 켜는 순간 뒷면이면 바로 읽어 줘서 켜졌다는 걸 귀로 안다 */
   function toggleSound() {
     const next = !autoSpeak
-    setAutoSpeak(next)
-    saveSettings({ ...loadSettings(), autoSpeak: next })
+    updatePreferences({ autoSpeak: next })
     if (next && revealed && card) speak(speakText)
     if (!next) stopSpeaking()
   }
@@ -424,11 +452,11 @@ export default function Study() {
   const SWIPE_DECIDE = 12   // 이만큼 움직여야 가로/세로를 판정한다 (그 전까지는 탭)
   const SWIPE_COMMIT = 90   // 이만큼 밀고 놓으면 답으로 확정, 덜 밀면 제자리로 돌아간다
 
-  /** 확정된 스와이프 — 밀던 방향으로 날려 보낸 뒤 답을 기록한다. 시간은 CSS .flying의 --motion-duration-swipe(180ms, DESIGN.md)와 맞춘다 */
+  /** 확정된 스와이프 — 답을 확정하고 밀던 방향으로 날린다. 시간은 CSS .flying의 --motion-duration-swipe(180ms, DESIGN.md)와 맞춘다 */
   function flyOut(dir: 1 | -1) {
-    if (flying.current) return
+    if (!card || flying.current || (!browseOnly && !recordPick(dir > 0))) return
     flying.current = true
-    const flownId = card ? card.cardId : null   // 이 카드에 대한 채점이다 — 도착했을 때 화면의 카드가 다르면 버린다
+    const flownId = card.cardId
     setFlyingCls(true)
     setDragX(dir * Math.max(window.innerWidth, 480))
     flyTimer.current = window.setTimeout(() => {
@@ -439,14 +467,14 @@ export default function Study() {
       // (예전 방식: 한 프레임짜리 플래그 + requestAnimationFrame — 안 보이는 탭에선 rAF가 멈춰 플래그가 안 풀렸다, 9/17 실측)
       setFlyingCls(false)
       setDragX(0)
-      if (currentCardId.current !== flownId) return   // 그 사이 카드가 바뀌었다면 늦은 채점은 적용하지 않는다 (이중 안전장치)
+      if (currentCardId.current !== flownId) return   // 그 사이 카드가 바뀌었다면 다시 넘기지 않는다 (이중 안전장치)
       if (browseOnly) {
         // 카드 학습: 채점 대신 넘기기 — 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전 (첫 카드면 제자리)
         if (dir < 0) goNext()
         else goPrev()
         return
       }
-      pick(dir > 0)
+      goNext()
     }, 180)
   }
 
@@ -484,7 +512,7 @@ export default function Study() {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
       const dx = e.clientX - s.x
       if (commit && Math.abs(dx) >= SWIPE_COMMIT) {
-        flyOut(dx > 0 ? 1 : -1)   // pick은 날아간 뒤에 — 전환 중·제출 시도 후 잠금은 pick이 그대로 적용한다
+        flyOut(dx > 0 ? 1 : -1)
         return
       }
     }
@@ -535,7 +563,7 @@ export default function Study() {
   // 등록을 매 렌더마다 갈아끼우는 건 Quiz.tsx와 같은 방식 — 최신 상태를 클로저로 잡기 위해
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!card || result || reviewing || pendingRetry || flying.current) return
+      if (!card || result || reviewing || pendingRetry || flying.current || panel.open) return
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return   // 꾹 누름·조합키는 무시
       const target = e.target as HTMLElement | null
       const tag = target?.tagName
@@ -563,7 +591,7 @@ export default function Study() {
   return (
     <>
       <TopNav />
-      <main className="shell study-shell study-fit">   {/* study-fit: 한 화면 맞추기 규칙은 이 클래스에만 (study-shell은 퀴즈·타이핑과 공용, 9/17) */}
+      <main className="shell study-shell study-fit">
         {error && <p className="error" role="alert">{error}</p>}
         {/* 몰입 모드(사이드바 없음)에서 최초 로딩이 실패하면 갇힌다 — 탈출·재시도 제공 (Codex UI 검산) */}
         {error && queue === null && (
@@ -614,9 +642,22 @@ export default function Study() {
           <>
             <div className="study-top">
               <Link to={backTo} className="hero-secondary" onClick={confirmQuit}>{t('← 그만하기')}</Link>
+              <b className="study-brand" aria-hidden="true"><span>語</span>VocaMaster</b>
               <span className="muted" style={{ fontSize: 13.5 }}>
                 {idx + 1} / {total} · {browseOnly ? t('카드 학습') : t('답함 {n}', { n: answeredInQueue })}
               </span>
+              <div className="study-panel" ref={panel.ref}>
+                <button type="button" aria-label={t('카드와 효과음')} aria-haspopup="dialog"
+                  aria-expanded={panel.open} onClick={() => panel.setOpen(!panel.open)}>
+                  {ICON.settings}
+                </button>
+                {panel.open && (
+                  <div role="dialog" aria-label={t('카드와 효과음')} className="study-options">
+                    <b>{t('카드와 효과음')}</b>
+                    <PaperPreferences settings={preferences} update={updatePreferences} />
+                  </div>
+                )}
+              </div>
             </div>
             {/* 막대 = 지금 위치(idx+1 / total). 답해서 넘어가든 화살표로 넘어가든 오르고, 이전으로 가면 준다.
                 답한 수는 위 '답함 N'과 제출 전 검토 화면이 보여준다 — 아는 카드를 답 없이 넘기면
@@ -633,40 +674,49 @@ export default function Study() {
             </div>
 
             {/* 카드는 앞↔뒤 토글. 뜻을 본 뒤 다시 앞면으로 돌려 스스로 떠올려 볼 수 있어야 한다 */}
-            <button
-              key={card.cardId}
-              ref={cardRef}
-              className={`study-card${dragging ? ' dragging' : ''}${flyingCls ? ' flying' : ''}`}
-              style={dragX ? { transform: `translateX(${dragX}px) rotate(${dragX / 22}deg)` } : undefined}
-              onClick={(e) => {
-                // 밀었다 놓은 뒤에 따라오는 click은 뒤집기가 아니다
-                if (suppressClick.current) { suppressClick.current = false; e.preventDefault(); return }
-                flip()
-              }}
-              onPointerDown={onCardPointerDown}
-              onPointerMove={onCardPointerMove}
-              onPointerUp={(e) => onCardPointerEnd(e, true)}
-              onPointerCancel={(e) => onCardPointerEnd(e, false)}
-            >
-              {/* 스와이프 중 방향 표시 — 민 거리에 비례해 진해진다 */}
-              {!browseOnly && (
-                <>
-                  <span className="swipe-tag yes" aria-hidden="true" style={{ opacity: Math.min(1, Math.max(0, dragX) / SWIPE_COMMIT) }}>{t('알아요')}</span>
-                  <span className="swipe-tag no" aria-hidden="true" style={{ opacity: Math.min(1, Math.max(0, -dragX) / SWIPE_COMMIT) }}>{t('몰라요')}</span>
-                </>
-              )}
-              {/* 읽기는 답의 절반(한자→읽기 회상 훈련) — 뜻 확인 후에만 공개. 읽기 없는 카드(영어 등)는 표시 없음 */}
-              {revealed && card.reading && <span className="reading">{card.reading}</span>}
-              <span className="study-word">{card.front}</span>
-              {revealed ? (
-                <>
-                  <span className="study-answer">{card.back}</span>
-                  {card.memo && <span className="study-memo">{card.memo}</span>}
-                </>
-              ) : (
-                <span className="study-hint">{t('카드를 눌러 뜻 확인')}</span>
-              )}
-            </button>
+            <div className="study-stack">
+              <button
+                key={card.cardId}
+                ref={cardRef}
+                aria-expanded={revealed}
+                className={`study-card${dragging ? ' dragging' : ''}${flyingCls ? ' flying' : ''}`}
+                style={dragX ? { transform: `translateX(${dragX}px) rotate(${dragX / 22}deg)` } : undefined}
+                onClick={(e) => {
+                  // 밀었다 놓은 뒤에 따라오는 click은 뒤집기가 아니다
+                  if (suppressClick.current) { suppressClick.current = false; e.preventDefault(); return }
+                  flip()
+                }}
+                onPointerDown={onCardPointerDown}
+                onPointerMove={onCardPointerMove}
+                onPointerUp={(e) => onCardPointerEnd(e, true)}
+                onPointerCancel={(e) => onCardPointerEnd(e, false)}
+              >
+                {/* 스와이프 중 방향 표시 — 민 거리에 비례해 진해진다 */}
+                {!browseOnly && (
+                  <>
+                    <span className="swipe-tag yes" aria-hidden="true" style={{ opacity: Math.min(1, Math.max(0, dragX) / SWIPE_COMMIT) }}>{t('알아요')}</span>
+                    <span className="swipe-tag no" aria-hidden="true" style={{ opacity: Math.min(1, Math.max(0, -dragX) / SWIPE_COMMIT) }}>{t('몰라요')}</span>
+                  </>
+                )}
+                {/* 급하게 답해도 뒤집기 회전과 제스처 이동이 서로의 transform을 덮어쓰지 않는다. */}
+                <span className={`study-rotor${card.front.length > 9 ? ' long-word' : ''}${card.front.length > 35 ? ' sentence' : ''}`}>
+                  <span className="study-face study-front" aria-hidden={revealed}>
+                    <span className="study-word">{card.front}</span>
+                    <span className="study-hint">
+                      {ICON.review}
+                      {browseOnly ? t('카드를 눌러 뒤집고, 화살표나 옆으로 밀어 넘겨요') : t('카드를 눌러 뜻 확인')}
+                    </span>
+                    {!browseOnly && <span className="only-touch">{t('옆으로 밀어서 답할 수도 있어요')}</span>}
+                  </span>
+                  <span className="study-face study-reverse" aria-hidden={!revealed}>
+                    {card.reading && <span className="reading">{card.reading}</span>}
+                    <span className="study-back-word">{card.front}</span>
+                    <span className="study-answer">{card.back}</span>
+                    {card.memo && <span className="study-memo">{card.memo}</span>}
+                  </span>
+                </span>
+              </button>
+            </div>
 
             {/*
               🔊·⭐는 카드의 '형제'다 — 카드 안에 넣으면 button 중첩(HTML 위반) + Enter/Space가 뒤집기로 전파된다.
@@ -676,9 +726,7 @@ export default function Study() {
             */}
             <div className="study-actions">
               {/*
-                9/17: '발음 듣기'(수동 재생)를 자동 재생 스위치로. 뒤집을 때 읽어 주니 수동 버튼이 필요 없고,
-                한 번 더 듣고 싶으면 카드를 다시 뒤집는다. 끄면 이 화면에서 소리가 전혀 안 난다 (설정 화면과 같은 값).
-                TTS가 없는 브라우저면 스위치도 없다 — 예전 SpeakButton과 같은 처리
+                발음 자동 재생은 채점 효과음과 따로 켜고 끈다. TTS가 없는 브라우저면 스위치도 없다.
               */}
               {isTtsSupported() && (
                 <button
@@ -686,10 +734,10 @@ export default function Study() {
                   className={`study-action-btn sound-action${autoSpeak ? '' : ' off'}`}
                   onClick={toggleSound}
                   aria-pressed={autoSpeak}
-                  title={autoSpeak ? t('뒤집을 때 발음 자동 재생 — 누르면 끔') : t('소리 꺼짐 — 누르면 켬')}
+                  title={autoSpeak ? t('뒤집을 때 발음 자동 재생 — 누르면 끔') : t('발음 꺼짐 — 누르면 켬')}
                 >
                   {autoSpeak ? ICON.speaker : ICON.speakerOff}
-                  <span>{autoSpeak ? t('소리 켬') : t('소리 끔')}</span>
+                  <span>{autoSpeak ? t('발음 켬') : t('발음 끔')}</span>
                 </button>
               )}
               <button
@@ -712,44 +760,33 @@ export default function Study() {
               자기평가 학습이라 '떠올렸으면 바로 채점'이 자연스럽고, Quizlet도 앞면에서 바로 눌린다.
             */}
             {!browseOnly && (
-            <div className="answer-buttons">
-              <button
-                className={`answer-no${picked === false ? ' picked' : ''}`}
-                aria-pressed={picked === false}
-                onClick={() => pick(false)}
-                disabled={flyingCls}
-              >
-                {t('몰라요')}
-              </button>
-              <button
-                className={`answer-yes${picked === true ? ' picked' : ''}`}
-                aria-pressed={picked === true}
-                onClick={() => pick(true)}
-                disabled={flyingCls}
-              >
-                {t('알아요')}
-              </button>
-            </div>
+              <div className="answer-buttons">
+                <button
+                  className={`answer-no${picked === false ? ' picked' : ''}${feedback === false ? ' paper-burst' : ''}`}
+                  aria-pressed={picked === false}
+                  onClick={() => pick(false)}
+                  disabled={flyingCls || feedback !== null}
+                >
+                  {ICON.review}
+                  {t('몰라요')}
+                </button>
+                <button
+                  className={`answer-yes${picked === true ? ' picked' : ''}${feedback === true ? ' paper-burst' : ''}`}
+                  aria-pressed={picked === true}
+                  onClick={() => pick(true)}
+                  disabled={flyingCls || feedback !== null}
+                >
+                  <span aria-hidden="true">✓</span>
+                  {t('알아요')}
+                </button>
+              </div>
             )}
-            {!revealed && (
-              <p className="muted study-tip" style={{ textAlign: 'center', fontSize: 13.5, marginTop: 10 }}>
-                {browseOnly ? (
-                  t('카드를 눌러 뒤집고, 화살표나 옆으로 밀어 넘겨요')
-                ) : (
-                  <>
-                    {t('떠올렸으면 바로 답해도 되고, 카드를 눌러 뜻을 확인해도 돼요')}
-                    <span className="only-touch"> · {t('옆으로 밀어서 답할 수도 있어요')}</span>
-                  </>
-                )}
-              </p>
-            )}
-
             <div className="study-nav">
-              <button className="nav-btn" onClick={goPrev} disabled={idx === 0 || flyingCls}>{t('← 이전')}</button>
+              <button className="nav-btn" onClick={goPrev} disabled={idx === 0 || flyingCls || feedback !== null}>{t('← 이전')}</button>
               <span className="muted" style={{ fontSize: 12.5 }}>
                 {browseOnly ? '' : picked === undefined ? t('아직 답하지 않음') : picked ? t('이번 답변: 알아요') : t('이번 답변: 몰라요')}
               </span>
-              <button className="nav-btn" onClick={goNext} disabled={flyingCls}>{t('다음 →')}</button>
+              <button className="nav-btn" onClick={goNext} disabled={flyingCls || feedback !== null}>{t('다음 →')}</button>
             </div>
             {/* 마우스·키보드 환경에서만 보인다 (CSS hover:hover) */}
             <p className="muted kbd-hint" aria-hidden="true">
@@ -801,6 +838,7 @@ export default function Study() {
         {result && (
           <div className="result-panel">
             <h2>{browsedOnly ? t('카드 보기 완료') : t('복습 완료')}</h2>
+            {!browsedOnly && !result.alreadySubmitted && result.total > 0 && <ReviewStamp />}
             <p className="result-line">
               {browseOnly
                 ? t('{n}장을 다 봤어요', { n: total })

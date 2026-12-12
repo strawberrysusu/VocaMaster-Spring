@@ -30,6 +30,12 @@ public class ReviewController {
         return reviewService.getDueCards(CurrentUser.getId(), deckId);
     }
 
+    @GetMapping("/due/first")
+    @Operation(summary = "홈 미리보기 — 복습할 첫 카드 한 장, 없으면 빈 목록")
+    public List<DueCardResponse> previewDueCard() {
+        return reviewService.previewDueCard(CurrentUser.getId());
+    }
+
     @GetMapping("/box-distribution")
     @Operation(summary = "라이트너 박스별 카드 분포 — 항상 6칸 (빈 박스는 0), 홈 사다리 차트용")
     public List<BoxCountResponse> getBoxDistribution() {

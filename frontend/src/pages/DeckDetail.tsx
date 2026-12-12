@@ -6,6 +6,7 @@ import TopNav from '../components/TopNav'
 import { SpeakWord } from '../components/SpeakButton'
 import Ruby from '../components/Ruby'
 import TestSheetDialog from '../components/TestSheetDialog'
+import { MemorySheet, SheetSwitch } from '../components/MemorySheet'
 import { ICON } from '../components/icons'
 import { isPlainEnter } from '../lib/keys'
 import { useDropdown } from '../lib/useDropdown'
@@ -60,6 +61,7 @@ function DeckDetailScreen() {
   const [eMemo, setEMemo] = useState('')
   const [saving, setSaving] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)   // 📝 종이 시험지 (Word) 설정 창
+  const [masking, setMasking] = useState(false)
   // 단어 목록 보기 — 전체 / 별표만 (ADR-067, 11/30 사용자 요청: 퀴즐렛처럼 학습하기를 누르지 않고 덱 화면에서 별표 카드만 보기).
   // 주소(?view=starred)에 남겨 새로고침해도 같은 보기로 열린다
   const [searchParams, setSearchParams] = useSearchParams()
@@ -121,7 +123,7 @@ function DeckDetailScreen() {
 
   // 번호는 별표 보기에서도 전체 목록의 번호 그대로 — 1부터 다시 매기면 전체 목록·시험지의 어느 카드인지 헷갈린다
   const visibleCards = cards.map((card, index) => ({ card, number: index + 1 }))
-    .filter(({ card }) => !starredView || card.starred || keptIds.has(card.id))
+    .filter(({ card }) => !starredView || card.starred || (!masking && keptIds.has(card.id)))
   const cardGroups = STATUS_GROUPS.map((status) => {
     const groupCards = visibleCards.filter(({ card }) => card.learningStatus === status)
     // 별표 보기의 개수는 별표가 켜진 것만 센다 — 끈 줄은 흐리게 남아 있어도 빠진 것으로 친다
@@ -275,7 +277,7 @@ function DeckDetailScreen() {
   return (
     <>
       <TopNav />
-      <main className="shell">
+      <main className="shell deck-paper">
         <p style={{ margin: '0 0 14px', display: 'flex', justifyContent: 'space-between' }}>
           <Link to="/decks" className="hero-secondary">{t('← 내 덱')}</Link>
           <button className="danger-link" onClick={removeDeck}>{t('덱 삭제')}</button>
@@ -445,7 +447,12 @@ function DeckDetailScreen() {
 
         <section className="learning-summary" aria-labelledby="learning-title" aria-busy={cardsLoading}>
           <div className="learning-head">
-            <h2 id="learning-title">{t('이 덱의 단어')}{cardsLoaded ? ` (${cards.length})` : ''}</h2>
+            <div className="deck-section-label">
+              <h2 id="learning-title">{t('이 덱의 단어')}{cardsLoaded ? ` (${cards.length})` : ''}</h2>
+              {cardsLoaded && (masking || visibleCards.length > 0) && (
+                <SheetSwitch active={masking} onToggle={() => setMasking(!masking)} />
+              )}
+            </div>
             {cardsLoaded && cards.length > 0 && (
               <div className="view-tabs" role="group" aria-label={t('보기')}>
                 <button type="button" className="view-tab" aria-pressed={!starredView} onClick={() => changeView(false)}>
@@ -457,7 +464,7 @@ function DeckDetailScreen() {
               </div>
             )}
           </div>
-          <p className="learning-rule">
+          <p className="learning-rule" hidden={masking}>
             {t('3회 연속 맞히면 알아요, 한 번 틀리면 다시 몰라요. 처음 보는 단어도 몰라요에 포함돼요.')}
           </p>
         </section>
@@ -473,7 +480,10 @@ function DeckDetailScreen() {
           {cardsLoaded && cards.length > 0 && starredView && visibleCards.length === 0 && (
             <p className="muted word-list-message">{t('별표한 단어가 없어요. 단어 옆 ★을 누르면 여기 모여요.')}</p>
           )}
-          {cardsLoaded && visibleCards.length > 0 && cardGroups.map((group) => (
+          {cardsLoaded && visibleCards.length > 0 && masking && (
+            <MemorySheet key={String(starredView)} cards={cardGroups.flatMap((g) => g.cards.map(({ card }) => card))} />
+          )}
+          {cardsLoaded && visibleCards.length > 0 && !masking && cardGroups.map((group) => (
             <section key={group.status} className="learning-group" aria-labelledby={`group-${group.status}`}>
               <h3 id={`group-${group.status}`} className={`learning-group-title status-${group.status.toLowerCase()}`}>
                 {STATUS_LABEL[group.status]} ({group.count})

@@ -1,0 +1,226 @@
+/* 책등과 인쇄 무늬가 같은 색인 덱 표지 */
+.deck-cover {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 36px;
+  aspect-ratio: 86 / 120;
+  color: #ffe5ad;
+  background: #254f44;
+  border-radius: 2px 5px 4px 2px;
+  box-shadow: inset 0 -2px #172b2630, 0 2px 2px #28241120;
+  overflow: hidden;
+}
+.deck-cover[data-print="1"] { background: #31506a; color: #fbdd9e; }
+.deck-cover[data-print="2"] { background: #a84032; color: #fce1b2; }
+.deck-cover[data-print="3"] { background: #734458; color: #ffe5ce; }
+.deck-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 11%;
+  border-right: 1px solid #fff3da59;
+  background: linear-gradient(to right, #10191238, #fff2 48%, #16180944);
+}
+.deck-cover svg { display: block; width: 100%; height: 100%; }
+.deck-library .page-head,
+.deck-paper .page-head {
+  padding-bottom: 20px;
+  border-bottom: 3px double var(--ink);
+  margin-bottom: 20px;
+}
+.deck-paper .page-head > div { min-width: 0; max-width: 100%; }
+.deck-paper .page-head .mode-buttons { flex: 0 1 auto; min-width: 0; }
+.deck-paper .page-head h1,
+.deck-library .page-head h1,
+.deck-paper .learning-head h2,
+.deck-paper .learning-group-title { font-family: var(--paper-serif); }
+.deck-paper .deck-desc, .deck-paper .page-head :is(h1, .sub) { overflow-wrap: anywhere; }
+.deck-paper .danger-link { opacity: 1; }
+.deck-paper .vis-select { max-width: 100%; }
+.deck-paper .page-head .mode-buttons > * { flex: 0 0 auto; }
+.deck-library .create-row, .deck-paper .create-row {
+  border-radius: 5px;
+  background-color: #fffef8;
+  border-color: #d8d6c7;
+}
+.deck-library .folder-chip { background: transparent; border-color: transparent; border-radius: 3px; max-width: 100%; overflow-wrap: anywhere; }
+.deck-library .folder-chip-name { min-width: 0; text-align: left; }
+.deck-library .folder-chip:hover { background: var(--a-soft); }
+.deck-library .folder-chip.active { background: var(--a); color: #fff; }
+.deck-library .folder-add { border-color: #bbb9aa; }
+.deck-library .folder-chip-op { opacity: 1; }
+.deck-library .deck-grid { gap: 12px 24px; }
+.deck-library .deck-card {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.3vw, 18px);
+  min-height: 145px;
+  padding: 12px 5px 16px;
+  border: none;
+  background: transparent;
+  border-bottom: 1px solid #bdb9a7;
+  border-radius: 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+.deck-library .deck-card:hover { border-color: var(--ink); }
+.deck-library .deck-card:hover .title { text-decoration: underline; text-underline-offset: 4px; }
+.deck-library .deck-card.selected { outline: none; background-color: var(--a-soft); box-shadow: inset 0 -2px var(--a); }
+.deck-library .deck-card:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.deck-library .pick-mark { background: var(--bg); top: 8px; right: 3px; padding: 1px 4px; }
+.deck-library .deck-cover { width: clamp(45px, 28cqw, 88px); }
+.deck-library .deck-caption { flex: 1; min-width: 0; }
+.deck-library .deck-card .tag { font-size: 12px; background: none; padding: 0; color: #595f56; overflow-wrap: anywhere; }
+.deck-library .pick-mark ~ .deck-caption .tag { margin-right: 24px; }
+.deck-library .deck-card .title { margin-top: 4px; font: 700 18px/1.45 var(--paper-serif); letter-spacing: -.03em; }
+.deck-library .deck-card .meta { color: #52594d; margin: 5px 0 0; }
+.deck-library .deck-blurb {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+.deck-library .deck-add-card { flex-direction: column; justify-content: center; gap: 4px; text-align: center; border: 1px dashed #bdb9a7; background: #fffdf7; }
+@container (max-width: 166px) {
+  .deck-library .deck-card .deck-cover { width: 26px; }
+  .deck-library .deck-card .title { font-size: 14px; }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+  .deck-library .deck-grid { gap: 12px; }
+}
+
+/* 일반 덱의 편집과 단어 드래그는 기존 행을 그대로 사용한다. */
+.deck-paper .word-list, .memory-sheet {
+  background: #fffef7;
+  border: 1px solid #dcd9c9;
+  border-left: 8px solid var(--ink);
+  border-radius: 2px 7px 7px 2px;
+  box-shadow: 0 2px #ded9c5, 0 4px #fffdf4, 0 5px #bdb8a4;
+}
+.deck-paper .word-list .word-row { border-bottom-color: #dcded2; }
+.deck-paper .word-list :is(.word-front,.word-back) { min-width: 0; overflow-wrap: anywhere; }
+.deck-paper .word-list .word-front { font: 650 18px/1.55 var(--paper-jp); }
+.deck-paper .learning-group { margin-top: 22px; }
+.deck-paper .learning-group-title { font-size: 17px; }
+.deck-paper .learning-group-title.status-unknown { color: var(--paper-red); }
+.deck-section-label { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.deck-paper .sheet-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  background: #fffdf6;
+  border: 1px solid #cda397;
+  border-radius: 4px;
+  color: #9e2e23;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.deck-paper .sheet-switch::before {
+  content: "";
+  height: 14px;
+  width: 11px;
+  background: #c93430;
+  box-shadow: 2px 2px #9c2b2640;
+  border-radius: 1px;
+}
+.deck-paper .sheet-switch[aria-pressed="true"] { color: #fff; background: #ac3027; border-color: #ac3027; }
+.deck-paper .sheet-switch[aria-pressed="true"]::before { background: #fff5df; }
+.deck-paper .sheet-switch:hover { border-color: var(--paper-red); }
+.memory-sheet { padding: 12px clamp(12px, 3.5vw, 36px) 10px; }
+.memory-heading, .memory-foot, .memory-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.memory-heading h3 { margin: 0; font: 700 20px/1.5 var(--paper-serif); }
+.memory-heading button, .memory-foot button, .memory-pager button { min-height: 42px; min-width: 46px; font-size: inherit; font-weight: 600; }
+.memory-heading button { padding: 0 10px; border-bottom: 2px solid transparent; }
+.memory-heading button[aria-pressed="true"] { color: var(--paper-red); border-bottom-color: currentColor; }
+.memory-hint { color: var(--muted); font-size: 13px; margin: 6px 0 14px; }
+.memory-grid {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 2px solid var(--ink);
+}
+.memory-grid.two-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.memory-row { display: contents; }
+.memory-label, .memory-cell, .memory-word {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 61px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: 11px 6px;
+  border-bottom: 1px solid #d2d8ce;
+}
+.memory-label { min-height: 42px; font-size: 13px; font-weight: 600; color: #59605b; }
+.memory-word { font: 650 22px/1.45 var(--paper-jp); }
+.memory-cell { font-family: inherit; font-size: 16px; font-weight: 500; line-height: 1.6; }
+.memory-grid button.memory-cell:hover:not(.sealed) { background-color: var(--a-soft); }
+.memory-cell.sealed { position: relative; color: #fff; background: #bd292d; border-color: #e68077; }
+.memory-cell.sealed > span { visibility: hidden; }
+.memory-cell.sealed::after { content: "···"; position: absolute; font: 700 18px/1 sans-serif; letter-spacing: .2em; }
+.memory-cell.sealed:hover { background: #a42027; }
+.memory-handle {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  position: absolute;
+  z-index: 1;
+  width: min(80%, 62px);
+  height: 36px;
+  transform: translateY(-50%);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+.memory-handle::before {
+  content: "";
+  width: 100%;
+  height: 22px;
+  border-radius: 5px;
+  background: #951519;
+  box-shadow: 0 1px 4px #641b1438;
+}
+.memory-handle::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 10px;
+  background: radial-gradient(circle, #fff8e6 1.2px, transparent 1.4px) 0 0 / 5px 5px;
+}
+.memory-handle:focus-visible { outline: 2px solid var(--color-link); outline-offset: 1px; }
+.memory-foot { margin-top: 10px; }
+.memory-foot span { color: var(--paper-red); }
+.memory-pager { border-top: 1px solid var(--border); }
+@media (max-width: 768px) {
+  .deck-paper .word-list { padding-inline: 12px; border-left-width: 5px; }
+  .deck-paper .word-list .word-front { font-size: 16px; }
+  .deck-paper .owned-card-row .row-actions { gap: 3px; }
+  .deck-paper .learning-head { align-items: center; }
+  .deck-paper .view-tab { min-height: 40px; }
+  .memory-sheet { padding-inline: 12px; border-left-width: 5px; }
+  .memory-heading h3 { font-size: 17px; }
+  .memory-word { font-size: 17px; }
+  .memory-cell { font-size: 14px; }
+  .memory-foot, .memory-pager, .memory-heading { font-size: 13px; }
+}
+@media (max-width: 390px) {
+  .memory-word, .memory-cell { padding-inline: 3px; }
+  .memory-cell { font-size: 13px; }
+  .deck-paper .word-row.owned-card-row { column-gap: 6px; grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .deck-paper .owned-card-row .edit-btn { padding-inline: 5px; }
+}

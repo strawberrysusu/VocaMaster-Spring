@@ -5,6 +5,7 @@ import TopNav from '../components/TopNav'
 import { isPlainEnter } from '../lib/keys'
 import { t } from '../i18n'
 import { ICON } from '../components/icons'
+import { DeckCover } from '../components/DeckCover'
 
 interface Deck {
   id: number
@@ -293,7 +294,7 @@ export default function Decks() {
   return (
     <>
       <TopNav />
-      <main className="shell">
+      <main className="shell deck-library">
         <div className="page-head">
           <div>
             <h1>{t('내 덱')}</h1>
@@ -405,9 +406,13 @@ export default function Decks() {
               }}
             >
               {selectMode && <span className="pick-mark">{selected.has(d.id) ? '☑' : '☐'}</span>}
-              <span className="tag">{VISIBILITY_LABEL[d.visibility]}</span>
-              <p className="title">{d.title}</p>
-              <p className="meta">{t('카드 {n}장', { n: d.cardCount })}{d.description ? ` · ${d.description}` : ''}</p>
+              <DeckCover id={d.id} />
+              <div className="deck-caption">
+                <span className="tag">{VISIBILITY_LABEL[d.visibility]}</span>
+                <p className="title">{d.title}</p>
+                <p className="meta">{t('카드 {n}장', { n: d.cardCount })}</p>
+                {d.description && <p className="deck-blurb">{d.description}</p>}
+              </div>
             </Link>
           ))}
           {filtered.length === 0 && (

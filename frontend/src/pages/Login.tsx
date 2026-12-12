@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { setToken } from '../api/client'
+import spring from '../assets/seasons/spring.webp'
 import LangSwitch from '../components/LangSwitch'
 import { getLang, langTag, t, tServer } from '../i18n'
 import { isPlainEnter } from '../lib/keys'
@@ -78,64 +79,77 @@ export default function Login() {
 
   return (
     <main className="auth-page">
-      <div className="auth-lang">
-        <LangSwitch />
-      </div>
-      <h1>VocaMaster</h1>
-      {/* 비로그인 방문자용 — 이 서비스가 뭔지 + 정책 문서 도달 경로 (구글 OAuth 운영 요건, 9/1) */}
-      <p className="auth-tagline">
-        {t('일본어·영어 단어장을 만들고 낱말카드·퀴즈·타이핑·듣기로 외우는 학습 서비스예요.')}
-      </p>
-      <div className="card auth-card">
-        <h2>{mode === 'login' ? t('로그인') : t('회원가입')}</h2>
-        <input placeholder={t('이메일')} value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input
-          placeholder={t('비밀번호 (6자 이상)')}
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={(e) => isPlainEnter(e) && submit()}
-        />
-        {mode === 'register' && (
-          <>
+      <header className="auth-head">
+        <h1 className="logo"><span className="logo-mark" aria-hidden="true">語</span>VocaMaster</h1>
+        <div className="auth-lang"><LangSwitch /></div>
+      </header>
+      <div className="auth-spread">
+        <figure className="auth-print">
+          <img src={spring} alt="" fetchPriority="high" />
+          <figcaption lang="ja">京都の春</figcaption>
+        </figure>
+        <div className="auth-column">
+          {/* 비로그인 방문자용 — 이 서비스가 뭔지 + 정책 문서 도달 경로 (구글 OAuth 운영 요건, 9/1) */}
+          <p className="auth-tagline">
+            {t('일본어·영어 단어장을 만들고 낱말카드·퀴즈·타이핑·듣기로 외우는 학습 서비스예요.')}
+          </p>
+          <div className="card auth-card">
+            <h2>{mode === 'login' ? t('로그인') : t('회원가입')}</h2>
+            <input autoComplete="email" inputMode="email" aria-label={t('이메일')} placeholder={t('이메일')} value={email} onChange={(e) => setEmail(e.target.value)} />
             <input
-              placeholder={t('비밀번호 확인 (한 번 더)')}
+              placeholder={t('비밀번호 (6자 이상)')}
               type="password"
-              value={password2}
-              onChange={(e) => setPassword2(e.target.value)}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              aria-label={t('비밀번호 (6자 이상)')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               onKeyDown={(e) => isPlainEnter(e) && submit()}
-              aria-label={t('비밀번호 확인')}
             />
-            {password2 !== '' && password !== password2 && (
-              <p className="error" style={{ margin: '0 0 4px', fontSize: 13 }}>{t('비밀번호가 서로 달라요')}</p>
+            {mode === 'register' && (
+              <>
+                <input
+                  placeholder={t('비밀번호 확인 (한 번 더)')}
+                  type="password"
+                  autoComplete="new-password"
+                  value={password2}
+                  onChange={(e) => setPassword2(e.target.value)}
+                  onKeyDown={(e) => isPlainEnter(e) && submit()}
+                  aria-label={t('비밀번호 확인')}
+                />
+                {password2 !== '' && password !== password2 && (
+                  <p className="error" style={{ margin: '0 0 4px', fontSize: 13 }}>{t('비밀번호가 서로 달라요')}</p>
+                )}
+                <input
+                  placeholder={t('닉네임')}
+                  aria-label={t('닉네임')}
+                  autoComplete="nickname"
+                  maxLength={30}
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  onKeyDown={(e) => isPlainEnter(e) && submit()}
+                />
+              </>
             )}
-            <input
-              placeholder={t('닉네임')}
-              maxLength={30}
-              value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
-              onKeyDown={(e) => isPlainEnter(e) && submit()}
-            />
-          </>
-        )}
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" disabled={submitting} onClick={submit}>
-          {submitting ? t('처리 중...') : mode === 'login' ? t('로그인') : t('가입하고 시작')}
-        </button>
-        <button
-          className="ghost google-btn"
-          disabled={submitting}
-          onClick={() => {
-            // SPA 라우팅이 아니라 서버의 OAuth 시작점으로 전체 이동 — 구글 → 콜백 → 다시 이 화면(?oauth=)
-            window.location.href = '/oauth2/authorization/google'
-          }}
-        >
-          <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.2 0 11.7-2 15.6-5.6l-7.7-6c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
-          {t('구글로 로그인')}
-        </button>
-        <button className="ghost" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setPassword2(''); setError('') }}>
-          {mode === 'login' ? t('계정이 없어요 → 회원가입') : t('이미 계정이 있어요 → 로그인')}
-        </button>
+            {error && <p className="error" role="alert">{error}</p>}
+            <button className="primary" disabled={submitting} onClick={submit}>
+              {submitting ? t('처리 중...') : mode === 'login' ? t('로그인') : t('가입하고 시작')}
+            </button>
+            <button
+              className="ghost google-btn"
+              disabled={submitting}
+              onClick={() => {
+                // SPA 라우팅이 아니라 서버의 OAuth 시작점으로 전체 이동 — 구글 → 콜백 → 다시 이 화면(?oauth=)
+                window.location.href = '/oauth2/authorization/google'
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.2 0 11.7-2 15.6-5.6l-7.7-6c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+              {t('구글로 로그인')}
+            </button>
+            <button className="ghost" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setPassword2(''); setError('') }}>
+              {mode === 'login' ? t('계정이 없어요 → 회원가입') : t('이미 계정이 있어요 → 로그인')}
+            </button>
+          </div>
+        </div>
       </div>
       <p className="auth-foot">
         <a className="doc-link" href="/privacy.html" target="_blank" rel="noreferrer">{getLang() === 'ko' ? t('개인정보처리방침') : t('개인정보처리방침 (한국어)')}</a>

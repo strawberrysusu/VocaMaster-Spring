@@ -1,6 +1,5 @@
 package com.vocamaster.review;
 
-
 import com.vocamaster.card.Card;
 import com.vocamaster.card.CardRepository;
 import com.vocamaster.common.exception.BadRequestException;
@@ -17,6 +16,8 @@ import com.vocamaster.stats.StatsService;
 import com.vocamaster.user.User;
 import com.vocamaster.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -224,7 +225,17 @@ public class ReviewService {
         if (deckId != null) {
             deckService.verifyOwner(deckId, userId);    // 남의 덱 필터 요청 차단
         }
-        return cardProgressRepository.findDueCards(userId, deckId, LocalDateTime.now(KST))
+        return dueCards(userId, deckId, Pageable.unpaged());
+    }
+
+    // 홈에서는 첫 카드 한 장만 DB에서 읽는다. 미리보기로 학습 기록을 남기지 않는다.
+    @Transactional(readOnly = true)
+    public List<DueCardResponse> previewDueCard(Long userId) {
+        return dueCards(userId, null, PageRequest.of(0, 1));
+    }
+
+    private List<DueCardResponse> dueCards(Long userId, Long deckId, Pageable page) {
+        return cardProgressRepository.findDueCards(userId, deckId, LocalDateTime.now(KST), page)
                 .stream()
                 .map(DueCardResponse::from)
                 .toList();

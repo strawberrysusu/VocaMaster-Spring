@@ -1,6 +1,7 @@
 package com.vocamaster.review;
 
 import com.vocamaster.review.dto.BoxCountResponse;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,11 +25,12 @@ public interface CardProgressRepository extends JpaRepository<CardProgress, Long
             where p.user.id = :userId
               and p.nextReviewAt <= :now
               and (:deckId is null or p.card.deck.id = :deckId)
-            order by p.nextReviewAt asc
+            order by p.nextReviewAt asc, p.id asc
             """)
     List<CardProgress> findDueCards(@Param("userId") Long userId,
                                     @Param("deckId") Long deckId,
-                                    @Param("now") LocalDateTime now);
+                                    @Param("now") LocalDateTime now,
+                                    Pageable pageable);
 
     // dueCount — 카운트는 카드 내용을 안 만지므로 N+1 걱정이 없어 파생 메서드로 충분 (목록 조회와의 차이)
     long countByUserIdAndNextReviewAtLessThanEqual(Long userId, LocalDateTime now);

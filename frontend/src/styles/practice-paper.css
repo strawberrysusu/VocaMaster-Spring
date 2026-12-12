@@ -1,0 +1,282 @@
+/* 채점은 기존 화면이 담당한다. 여기서는 문항, 정오 표시, 응답 대기 상태를 구분한다. */
+.practice-paper {
+  --print: #1b3a53;
+  --rule: #bdcad3;
+  --stock: #fffefa;
+  --script: var(--paper-serif, "Noto Serif KR", Batang, serif);
+  --face: var(--paper-jp, "Noto Serif JP", "Yu Mincho", serif);
+  --pencil: var(--paper-red, #ab3e2b);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+body:has(.paper-quiz) {
+  background-color: #e9eff0;
+  background-image: linear-gradient(#678bb418 1px, transparent 1px), linear-gradient(90deg,#678bb418 1px,transparent 1px);
+  background-size: 22px 22px;
+}
+body:has(.paper-typing) { background: #f4eedf; }
+body:has(.paper-listen) { background: #eee9dc; }
+.paper-typing, .paper-listen { --print: var(--ink); --rule: #b6c4b9; --stock: #fffdf4; }
+.practice-paper.study-shell { max-width: 794px; }
+.practice-paper .study-top { color: var(--print); gap: 12px; }
+.practice-paper .hero-secondary { color: var(--print); font-weight: 600; }
+.practice-paper .progress-track { height: 4px; margin-bottom: 23px; background: var(--rule); }
+.practice-paper .progress-fill { background: var(--print); }
+
+.practice-paper :is(.quiz-setup, .quiz-card, .result-panel, .otest-sheet, .listen-sheet) {
+  background: var(--stock);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  box-shadow: 3px 4px 0 var(--stock), 4px 5px 0 #243f562e, 0 8px 16px #243f560b;
+}
+.practice-paper :is(.quiz-card, .quiz-setup, .result-panel) {
+  color: var(--print);
+  padding: clamp(20px, 4vw, 38px) clamp(17px, 4.6vw, 46px);
+}
+.practice-paper :is(.practice-title, .quiz-setup h2, .result-panel h2) {
+  text-align: center;
+  font-family: var(--script);
+  font-size: clamp(22px, 3.5vw, 27px);
+  letter-spacing: .02em;
+  color: var(--print);
+  margin: 0;
+  padding-bottom: 18px;
+  border-bottom: 3px double currentColor;
+}
+.practice-paper:lang(ko) .practice-title { letter-spacing: .16em; }
+.practice-paper .quiz-setup { gap: 18px; }
+.practice-paper .quiz-setup > .muted { margin: 0; line-height: 1.65; font-size: 14px; }
+.practice-paper .setup-row { gap: 10px; }
+.practice-paper .setup-label { color: var(--print); flex: 0 0 74px; }
+.practice-paper .setup-row .sort-tabs { min-width: 0; }
+.practice-paper .sort-tabs button { min-height: 42px; max-width: 100%; padding: 8px 13px; border-radius: 4px; white-space: normal; }
+.practice-paper .sort-tabs button.active { color: var(--print); border-color: var(--print); background: #e3ede7; }
+.practice-paper .count-input { font-size: 16px; min-height: 42px; }
+.practice-paper .quiz-setup :is(.cta, .answer-yes),
+.practice-paper .btn-primary {
+  color: #fffef7;
+  background: var(--print);
+  border-radius: 4px;
+  min-height: 46px;
+  font-weight: 600;
+}
+.practice-paper .quiz-setup :is(.cta, .answer-yes) { padding: 13px 20px; }
+.practice-paper :is(.cta, .answer-yes, .btn-primary):enabled:hover { background: #25574d; }
+.practice-paper .quiz-card { padding-top: clamp(16px, 3vw, 23px); }
+.practice-paper .quiz-kicker { text-align: center; margin: 25px 0 8px; font-weight: 500; font-size: 14px; }
+.practice-paper .quiz-question {
+  margin: 0 0 28px;
+  color: var(--print);
+  font-family: var(--face);
+  font-size: clamp(30px, 6vw, 52px);
+  text-align: center;
+  line-height: 1.35;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.practice-paper .quiz-question .speak-btn { min-width: 36px; min-height: 44px; margin-left: 0; opacity: .8; }
+.practice-paper .quiz-question .speak-btn svg { width: 19px; height: 19px; }
+.practice-paper .reading { color: var(--pencil); font-size: 18px; font-weight: 600; letter-spacing: .04em; }
+.practice-paper .quiz-feedback { border-color: var(--rule); flex-wrap: wrap; }
+.practice-paper .quiz-feedback p { min-width: 0; }
+.practice-paper .quiz-feedback button.btn-primary { margin-left: auto; }
+.practice-paper .word-row > span { min-width: 0; }
+.practice-paper .answer-buttons > * { min-width: 0; }
+
+/* 쪽지시험 — 숫자와 보기 본문을 분리해 긴 뜻도 번호 아래까지 밀려들지 않게 한다. */
+.paper-quiz .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.paper-quiz .choice {
+  min-width: 0;
+  min-height: 58px;
+  background: #fffffd;
+  color: var(--print);
+  border: 1px solid #abbfcd;
+  border-radius: 5px;
+  padding: 13px 15px;
+  line-height: 1.45;
+}
+.paper-quiz .choice-text { min-width: 0; overflow-wrap: anywhere; }
+.paper-quiz .choice-mark { font-size: 19px; font-weight: 700; margin-left: auto; line-height: 1; }
+.paper-quiz .choice:not(:disabled):hover { background: #f0f6fb; border-color: var(--print); }
+.paper-quiz .choice:disabled { opacity: 1; }
+.paper-quiz .choice:active:not(:disabled), .paper-quiz .choice.pending {
+  background: #d9e8f4;
+  border-color: var(--print);
+  box-shadow: inset 0 0 0 1px var(--print);
+}
+.paper-quiz .choice.correct { background: #e1f6e9; border-color: #0a805e; color: #035038; }
+.paper-quiz .choice.wrong { background: #fff0e9; border-color: #c14733; color: #983527; }
+.paper-quiz .choice.dim { color: #5d6a70; border-color: var(--rule); }
+.paper-quiz .choice .choice-num {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font: 500 14px Arial, sans-serif;
+  background: transparent;
+  color: inherit;
+}
+.paper-quiz .correct .choice-num::before, .paper-quiz .correct .choice-num::after {
+  content: "";
+  position: absolute;
+  border-radius: 45% 56% 50% 48%;
+  border: 2px solid #be4328;
+  width: 39px;
+  height: 36px;
+  transform: rotate(-22deg);
+}
+.paper-quiz .correct .choice-num::after { transform: rotate(18deg) scale(.97, 1.09); border-bottom-color: transparent; opacity: .72; }
+.paper-quiz .choice-grid:has(.choice:nth-child(5):last-child) .choice:last-child { grid-column: 1 / -1; }
+
+/* 원고지에서 따온 붉은 괘선. 실제 입력칸에는 칸수를 강제하지 않아 영문·조합 중인 글자도 읽힌다. */
+.paper-typing :is(.quiz-card, .quiz-setup) { position: relative; }
+.paper-typing :is(.quiz-card, .quiz-setup)::before,
+.paper-typing :is(.quiz-card, .quiz-setup)::after {
+  content: "";
+  display: block;
+  height: 19px;
+  border-block: 1px solid #c0746180;
+  border-right: 1px solid #c0746180;
+  background: repeating-linear-gradient(90deg, #c0746180 0 1px, transparent 1px 5%);
+}
+.paper-typing .quiz-card::before { margin-bottom: 18px; }
+.paper-typing .quiz-card::after { margin-top: 25px; }
+.paper-typing :is(.practice-title, .quiz-setup h2) { border: none; padding-bottom: 0; }
+.paper-typing .typing-form { align-items: stretch; gap: 12px; }
+.paper-typing .typing-input {
+  min-width: 0;
+  border-radius: 2px;
+  padding: 13px 16px;
+  font-size: 19px;
+  border: 1px solid #b58476;
+  border-bottom: 2px solid var(--pencil);
+  background: #fffefa;
+}
+.paper-typing .typing-input:focus { outline: 2px solid #2b7066; outline-offset: 2px; }
+.paper-typing .typing-input.ok { color: var(--color-success); background: #eef9f3; border-color: currentColor; }
+.paper-typing .typing-input.ng { color: var(--color-danger); background: #fff0e9; border-color: currentColor; }
+
+/* 듣기 — 실행 중인 문항을 카세트와 답안지에 같이 표시한다. */
+.paper-listen { max-width: 910px; }
+.paper-listen .listen-head { flex-direction: row; justify-content: flex-start; align-items: center; gap: clamp(15px, 4vw, 38px); }
+.paper-listen .listen-head > div:last-child { min-width: 0; }
+.paper-listen .listen-head h1, .paper-exam .page-head h1 { font: 700 clamp(22px, 3.6vw, 31px)/1.4 var(--script); }
+.paper-listen .cassette {
+  width: 192px;
+  height: 113px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid #172622;
+  box-shadow: 0 3px 0 #142721;
+  padding: 8px 10px;
+  position: relative;
+  background: #253e37;
+}
+.cassette::before, .cassette::after { content: ""; position: absolute; }
+.cassette::before {
+  inset: 7px 9px 24px;
+  background: linear-gradient(#fff6de 0 40%, #eeac52 40% 53%, #ce5940 53% 66%, #9a402d 66% 79%, #f5e7c4 79%);
+  border-radius: 4px;
+}
+.cassette::after {
+  inset: auto 32px 0;
+  height: 17px;
+  background: radial-gradient(circle at 17% 66%, #152622 0 3px, transparent 4px), radial-gradient(circle at 83% 66%, #152622 0 3px, transparent 4px), #456058;
+  clip-path: polygon(6% 0,94% 0,100% 100%,0 100%);
+}
+.cassette-label {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  align-items: center;
+  color: #1c382e;
+  margin: 6px 8px 0;
+  font: bold 11px/1.4 monospace;
+}
+.cassette-label span:first-child { font: italic bold 15px Georgia, serif; letter-spacing: -.04em; }
+.cassette-window {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 20px;
+  background: #17231f;
+  margin: 9px 15px 0;
+  padding: 5px;
+}
+.cassette-hub {
+  width: 26px;
+  height: 26px;
+  background: radial-gradient(circle, #253e37 0 6px, transparent 6px 9px, #fff8df 9px), repeating-conic-gradient(#fff8df 0 19deg,#253e37 19deg 60deg);
+  border-radius: 50%;
+}
+.cassette-gauge { height: 14px; width: 56px; border-inline: 6px solid #845b38; background: repeating-linear-gradient(90deg, #505e57 0 2px, #f5e7c4 2px 7px); }
+@keyframes tape-running { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-effects="off"]) .cassette.spinning .cassette-hub { animation: tape-running 2.5s linear infinite; }
+}
+.paper-listen .listen-toolbar { gap: 9px 14px; }
+.paper-listen .listen-toolbar button:is(.answer-no,.listen-stop) {
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--stock);
+  font-weight: 600;
+  color: var(--print);
+  padding: 9px 13px;
+  font-size: 14px;
+}
+.paper-listen .listen-toolbar button.listen-stop { margin-left: auto; color: var(--pencil); border-color: currentColor; }
+.paper-listen .listen-sheet { gap: 0; }
+.paper-listen .listen-sheet > div + div { border-top: 1px solid var(--rule); }
+.paper-listen .listen-row { padding: 10px 13px; border-radius: 0; }
+.paper-listen .listen-row.playing { background: #ffedc3; box-shadow: inset 4px 0 #ae4226; }
+.paper-listen .listen-play { min-height: 42px; color: var(--print); }
+.paper-listen .playing .listen-play { background: var(--print); color: #fff; }
+.paper-listen .listen-row input, .paper-exam .otest-input {
+  font: inherit;
+  font-size: 16px;
+  color: var(--print);
+  width: 100%;
+  padding: 8px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  border-bottom-color: #829592;
+  background: #ffffffaa;
+}
+.paper-listen .listen-row input:focus, .paper-exam .otest-input:focus { border-color: var(--print); box-shadow: inset 0 0 0 1px var(--print); }
+.paper-listen .listen-row input:disabled, .paper-exam .otest-input:disabled { background: transparent; opacity: 1; }
+.paper-listen .listen-answer { padding: 0 8px 6px; }
+.paper-listen .listen-marks { font-size: 16px; }
+.paper-exam .page-head { border-bottom: 3px double var(--print); padding-bottom: 20px; }
+.paper-exam .page-head > div { min-width: 0; }
+.paper-exam .otest-head { background: #e5edef; color: var(--print); }
+.paper-exam .otest-no { color: var(--print); font: 600 14px Georgia, serif; }
+.paper-exam .otest-word { font: 600 19px/1.5 var(--face); }
+.paper-exam .otest-input.bad { border-color: var(--color-danger); color: var(--color-danger); }
+.paper-exam .otest-summary { border-left: 4px solid var(--print); border-radius: 2px; background: #e5edef; }
+
+@media (max-width: 640px) {
+  .practice-paper .setup-row { gap: 7px; }
+  .practice-paper .setup-label { flex-basis: 100%; }
+  .practice-paper .sort-tabs button { min-height: 44px; padding-inline: 11px; }
+  .practice-paper .study-top { flex-wrap: wrap; }
+  .practice-paper .quiz-kicker { margin-top: 14px; }
+  .practice-paper .quiz-question { margin-bottom: 16px; }
+  .practice-paper .progress-track { margin-bottom: 14px; }
+  .practice-paper .quiz-feedback { gap: 9px; margin-top: 14px; padding-top: 14px; }
+  .practice-paper .result-panel .answer-buttons { grid-template-columns: 1fr; }
+  .paper-quiz .choice-grid { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .paper-quiz .choice { min-height: 51px; font-size: 15px; padding: 11px 15px; }
+  .paper-typing .typing-input { width: 100%; font-size: 17px; flex: none; }
+  .paper-listen .listen-head { flex-direction: column; text-align: center; margin-bottom: 18px; }
+  .paper-listen .listen-row { grid-template-columns: 23px 42px minmax(0,1fr) auto; padding: 10px 8px; gap: 6px; }
+  .paper-listen .listen-row > :is(.word-idx,.listen-play,.listen-marks) { grid-row: 1 / 3; }
+  .paper-listen .listen-row input { grid-column: 3; padding: 7px 5px; }
+  .paper-listen .listen-marks { grid-column: 4; display: grid; gap: 15px; }
+  .paper-listen .listen-answer { margin-left: 0; }
+  .paper-listen .listen-toolbar { gap: 7px; }
+  .paper-listen .listen-toolbar .muted { order: 3; flex-basis: 100%; }
+  .paper-exam .otest-input { padding: 8px 5px; }
+}
